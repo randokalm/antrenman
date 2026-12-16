@@ -305,6 +305,8 @@ nav.tabs svg{width:21px;height:21px}
 .pstats div{background:var(--card);border-radius:18px;padding:14px 16px;display:grid;gap:2px}.pstats span{font-size:12px;color:var(--mute)}
 .pstats b{font:700 24px/1.15 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.pstats b small{font-size:14px;font-weight:600;color:var(--mute);margin-left:3px}
 .pstats em{font-style:normal;font-size:12px;font-weight:600}.dn,.upc{color:var(--acc2)}
+.bk{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:8px}.bk .link{cursor:pointer;font-size:14px}.bk+.msg:empty{display:none}
+.ver{text-align:center;font-size:12px;color:#5f6878;margin:18px 0 0}
 .btn.out{background:rgba(255,90,95,.14);color:#ff6b70;border:1px solid rgba(255,90,95,.45)}
 .pcard2{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;display:grid;gap:12px}
 .pcard2 h3{font-size:17px;display:flex;justify-content:space-between;align-items:center}
@@ -514,7 +516,7 @@ const tabs=()=>`<nav class="tabs">${[['home','Antrenman',I.dumb],['history','Ge�
 
 /* ---------- views ---------- */
 function backupNote(){const n=allSessions().length,b=LS.get('backupAt',0);if(n<4)return'';const d=Math.round((Date.now()-b)/864e5);if(b&&d<14)return'';
- return `<p class="note">${b?`Son yedek ${d} gün önce alındı.`:'Henüz yedek almadın.'} Veriler sadece bu telefonda; Program sekmesinin altından yedek indirebilirsin.</p>`}
+ return `<p class="note">${b?`Son yedek ${d} gün önce alındı.`:'Henüz yedek almadın.'} Veriler sadece bu telefonda; Profil sayfasından yedek indirebilirsin.</p>`}
 const today=()=>new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
 const avatar=()=>`<button class="av" data-act="profile" aria-label="Profil">${S.profile.photo?`<img src="${esc(S.profile.photo)}" alt="">`:(S.me||S.profile.name)?esc(initial()):'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'}</button>`;
 function weekStrip(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));const L=allSessions(),t=sod(Date.now());
@@ -615,15 +617,8 @@ function vProgram(){
  <div class="opt"><div><b>Sayaç</b><span>Set işaretlenince geri sayım başlar</span></div><button class="sw ${S.cfg.restOn?'on':''}" data-act="rcfg" data-k="restOn" aria-label="Dinlenme sayacı">${S.cfg.restOn?'Açık':'Kapalı'}</button></div>
  <div class="opt col"><div><b>Hareketler arası</b><span>Bir hareketin son seti bitince sonraki harekete geçiş süresi</span></div><div class="chips">${[60,90,120,150,180].map(v=>`<button class="${S.cfg.exRest===v?'on':''}" data-act="rcfg" data-k="exRest" data-v="${v}">${mmss(v)}</button>`).join('')}</div></div>
  <details class="rinfo"><summary>Otomatik süreler neye göre?</summary><p>Ağır compound hareketler (squat, bench, deadlift gibi, 5 ve altı tekrar): 3:00. Orta tekrarlı compound (6–8 tekrar): 2:30, daha yüksek tekrar: 2:00. İzolasyon hareketleri (curl, raise, extension, fly gibi): 1:30, 15 ve üstü tekrarda 1:00. Bu değerler set arası dinlenmeyle ilgili araştırmalardaki önerilere göre seçildi. Hareketler arası için net bir araştırma yok, ekipman hazırlığı için 2:00 varsayılan.</p></details>
- <div class="opt"><div><b>Kilit ekranında göster</b><span>iPhone Kestirmeler ile Saat uygulamasında zamanlayıcı başlatır (kurulum gerekir)</span></div><button class="sw ${S.cfg.shortcut?'on':''}" data-act="rcfg" data-k="shortcut" aria-label="Kestirme">${S.cfg.shortcut?'Açık':'Kapalı'}</button></div>
  </div>
- <p class="note">Sürüm 12.1 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
- <div class="sec"><h2>Yedek</h2><p class="mute" style="font-size:14px">${S.me?'Kayıtların hesabında saklanıyor. İstersen ayrıca bir kopyasını indirebilirsin.':"Kayıtlar sadece bu telefonda duruyor. Ana ekrandaki ikonu silersen veriler de silinir, o yüzden ara sıra yedek indir ya da giriş yap."}</p>
- <button class="btn" data-act="bsave">Yedeği indir</button>
- <button class="btn" data-act="bcopy">Yedeği metin olarak kopyala</button>
- <label class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:10px">Yedek dosyasından geri yükle<input type="file" id="bfile" accept=".json,application/json" hidden></label>
- <textarea id="bin" placeholder="Ya da yedek metnini buraya yapıştır" style="margin-top:12px"></textarea>
- <button class="btn" data-act="bload">Yapıştırılan metni geri yükle</button><p class="msg" id="bmsg"></p></div>`+tabs();
+`+tabs();
 }
 function addSheet(){
  if(!canAdd())return openSheet(`<h3>Program limiti doldu</h3><p class="mute">En fazla ${LIMIT} program ekleyebilirsin. Yeni bir program eklemek için Program sekmesinden birini sil.</p><button class="btn" data-act="close">Tamam</button>`);
@@ -661,7 +656,9 @@ function vProfile(){const P=S.profile,age=ageOf(P.birth),k=lastOf('kg'),w=lastOf
   <div class="prow3"><label class="lab">Doğum tarihi<input data-pf="birth" type="date" value="${esc(P.birth||'')}" max="${new Date().toISOString().slice(0,10)}"></label>
   <label class="lab">Boy (cm)<input data-pf="height" inputmode="decimal" value="${esc(fmt(P.height))}" placeholder="180"></label></div>
  </div>
- <div class="pcard2"><h3>Hesap</h3>${u?`<p class="mute" style="margin:0;font-size:14px">${esc(u.email)} ile giriş yaptın. Profilin ve kayıtların bu hesapta saklanıyor.</p><button class="btn out" data-act="signout" style="margin:0">Çıkış yap</button>`:`<p class="mute" style="margin:0;font-size:14px">Giriş yaparsan profilin ve kayıtların hesabında saklanır.</p><button class="btn red" data-act="account" style="margin:0">Giriş yap</button>`}</div>`+tabs();
+ <div class="pcard2"><h3>Hesap</h3>${u?`<p class="mute" style="margin:0;font-size:14px">${esc(u.email)} ile giriş yaptın. Profilin ve kayıtların bu hesapta saklanıyor.</p><button class="btn out" data-act="signout" style="margin:0">Çıkış yap</button>`:`<p class="mute" style="margin:0;font-size:14px">Giriş yaparsan profilin ve kayıtların hesabında saklanır.</p><button class="btn red" data-act="account" style="margin:0">Giriş yap</button>`}
+  <div class="bk"><button class="link" data-act="bsave">Yedeği indir</button><label class="link">Yedekten geri yükle<input type="file" id="bfile" accept=".json,application/json" hidden></label></div><p class="msg" id="bmsg" style="margin:0"></p></div>
+ <p class="ver">Sürüm 12.2</p>`+tabs();
 }
 function measSheet(){const t=new Date(),iso=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10),k=lastOf('kg'),w=lastOf('waist');
  openSheet(`<h3>Ölçü ekle</h3><p class="mute">Sadece birini de girebilirsin.</p>
@@ -732,7 +729,7 @@ function parseRest(v){v=String(v||'').trim().replace(',','.');if(!v)return 0;con
 const restFor=e=>parseRest(e.t&&e.t.rest)||autoRest(e.name,e.t&&e.t.reps);
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function startRest(sec,kind,next){if(!S.cfg.restOn||!S.active)return;S.active.rest={end:Date.now()+sec*1000,dur:sec,kind,next:next||''};saveActive();tickRest();
- if(S.cfg.shortcut&&S.cfg.scName){try{location.href='shortcuts://run-shortcut?name='+encodeURIComponent(S.cfg.scName)+'&input=text&text='+sec}catch(e){}}}
+ if(false){try{location.href='shortcuts://run-shortcut?name='+encodeURIComponent(S.cfg.scName)+'&input=text&text='+sec}catch(e){}}}
 function stopRest(){if(S.active){S.active.rest=null;saveActive()}tickRest()}
 
 /* ---------- workout actions ---------- */
@@ -864,13 +861,14 @@ app.addEventListener('input',ev=>{
   if(t.dataset.p==='pname')D.name=t.value;else if(t.dataset.p==='wname')w.name=t.value;else w.ex[+t.dataset.i][t.dataset.p]=t.dataset.p==='sets'?(parseInt(t.value)||''):t.value}
 });
 
-function backupText(){return JSON.stringify({v:2,at:Date.now(),programs:S.programs,act:S.act,sessions:allSessions()})}
+function backupText(){return JSON.stringify({v:3,at:Date.now(),programs:S.programs,act:S.act,profile:S.profile,sessions:allSessions()})}
 function loadBackup(txt){const m=$('#bmsg');let d;try{d=JSON.parse(txt)}catch(e){m.textContent='Yedek okunamadı.';return}
  if(!d||!Array.isArray(d.sessions)){m.textContent='Bu bir yedek dosyası değil.';return}
  const have=new Set(allSessions().map(s=>s.id));let n=0;
  const inP=Array.isArray(d.programs)?d.programs:(d.program&&Array.isArray(d.program.workouts)?[{id:'p-ul',name:'Upper Lower Workout',author:'Erdal Aşkın',workouts:d.program.workouts}]:[]);
  for(const p of inP)if(p&&p.id&&Array.isArray(p.workouts)&&!S.programs.some(x=>x.id===p.id)&&canAdd())S.programs.push(p);
  if(!S.act&&S.programs[0])S.act=S.programs[0].id;if(inP.length)savePrograms();
+ if(d.profile&&typeof d.profile==='object'&&!(S.profile.meas||[]).length&&!S.profile.photo){S.profile=Object.assign({},d.profile,S.profile);saveProfile()}
  for(const s of d.sessions)if(s&&s.kind==='session'&&s.id&&/^[\w.~:@+-]+$/.test(s.id)&&Array.isArray(s.ex)&&!have.has(s.id)){writeSession(clean(s));n++}
 m.textContent=n+' antrenman geri yüklendi.'}
 app.addEventListener('change',ev=>{const t=ev.target;if(t.id==='bfile'&&t.files[0]){t.files[0].text().then(loadBackup);return}
