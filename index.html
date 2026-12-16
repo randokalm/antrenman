@@ -305,6 +305,7 @@ nav.tabs svg{width:21px;height:21px}
 .pstats div{background:var(--card);border-radius:18px;padding:14px 16px;display:grid;gap:2px}.pstats span{font-size:12px;color:var(--mute)}
 .pstats b{font:700 24px/1.15 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.pstats b small{font-size:14px;font-weight:600;color:var(--mute);margin-left:3px}
 .pstats em{font-style:normal;font-size:12px;font-weight:600}.dn,.upc{color:var(--acc2)}
+.btn.out{background:rgba(255,90,95,.14);color:#ff6b70;border:1px solid rgba(255,90,95,.45)}
 .pcard2{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;display:grid;gap:12px}
 .pcard2 h3{font-size:17px;display:flex;justify-content:space-between;align-items:center}
 .pcard2 .lab{margin:0}.pcard2 input{background:var(--bg);border-color:transparent;border-radius:12px}
@@ -482,7 +483,7 @@ function acctSheet(){
  const u=FB.user;sheet.dataset.k='acct';
  if(u)return openSheet(`<h3>Hesap</h3><div class="who"><span class="av big">${esc(initial())}</span><div><b>${esc(u.name||'Hesabın')}</b><p class="mute">${esc(u.email)}</p></div></div>
   <p class="ok">Kayıtların bu hesapta saklanıyor. Telefon değişse de giriş yapınca geri gelir. İnternet yokken de kaydedebilirsin, bağlantı gelince gönderilir.</p>
-  <button class="btn" data-act="close">Kapat</button><button class="btn ghost" data-act="signout">Çıkış yap</button>`,'acct');
+  <button class="btn" data-act="close">Kapat</button><button class="btn out" data-act="signout">Çıkış yap</button>`,'acct');
  openSheet(`<h3>Giriş yap</h3><p class="mute">Giriş yaparsan kayıtların hesabında saklanır, telefon değişse ya da uygulama silinse de kaybolmaz. Bu telefondaki mevcut kayıtların hesabına aktarılır.</p>
   ${FB.fail?'<p class="amsg err">Giriş servisine ulaşılamadı. İnternet bağlantını kontrol edip uygulamayı yeniden aç.</p>':''}
   <button class="btn gbtn" data-act="google" ${FB.ready?'':'disabled'}><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>Google ile devam et</button>
@@ -616,7 +617,7 @@ function vProgram(){
  <details class="rinfo"><summary>Otomatik süreler neye göre?</summary><p>Ağır compound hareketler (squat, bench, deadlift gibi, 5 ve altı tekrar): 3:00. Orta tekrarlı compound (6–8 tekrar): 2:30, daha yüksek tekrar: 2:00. İzolasyon hareketleri (curl, raise, extension, fly gibi): 1:30, 15 ve üstü tekrarda 1:00. Bu değerler set arası dinlenmeyle ilgili araştırmalardaki önerilere göre seçildi. Hareketler arası için net bir araştırma yok, ekipman hazırlığı için 2:00 varsayılan.</p></details>
  <div class="opt"><div><b>Kilit ekranında göster</b><span>iPhone Kestirmeler ile Saat uygulamasında zamanlayıcı başlatır (kurulum gerekir)</span></div><button class="sw ${S.cfg.shortcut?'on':''}" data-act="rcfg" data-k="shortcut" aria-label="Kestirme">${S.cfg.shortcut?'Açık':'Kapalı'}</button></div>
  </div>
- <p class="note">Sürüm 12 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
+ <p class="note">Sürüm 12.1 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
  <div class="sec"><h2>Yedek</h2><p class="mute" style="font-size:14px">${S.me?'Kayıtların hesabında saklanıyor. İstersen ayrıca bir kopyasını indirebilirsin.':"Kayıtlar sadece bu telefonda duruyor. Ana ekrandaki ikonu silersen veriler de silinir, o yüzden ara sıra yedek indir ya da giriş yap."}</p>
  <button class="btn" data-act="bsave">Yedeği indir</button>
  <button class="btn" data-act="bcopy">Yedeği metin olarak kopyala</button>
@@ -660,7 +661,7 @@ function vProfile(){const P=S.profile,age=ageOf(P.birth),k=lastOf('kg'),w=lastOf
   <div class="prow3"><label class="lab">Doğum tarihi<input data-pf="birth" type="date" value="${esc(P.birth||'')}" max="${new Date().toISOString().slice(0,10)}"></label>
   <label class="lab">Boy (cm)<input data-pf="height" inputmode="decimal" value="${esc(fmt(P.height))}" placeholder="180"></label></div>
  </div>
- <div class="pcard2"><h3>Hesap</h3>${u?`<p class="mute" style="margin:0;font-size:14px">${esc(u.email)} ile giriş yaptın. Profilin ve kayıtların bu hesapta saklanıyor.</p><button class="btn ghost" data-act="signout" style="margin:0">Çıkış yap</button>`:`<p class="mute" style="margin:0;font-size:14px">Giriş yaparsan profilin ve kayıtların hesabında saklanır.</p><button class="btn red" data-act="account" style="margin:0">Giriş yap</button>`}</div>`+tabs();
+ <div class="pcard2"><h3>Hesap</h3>${u?`<p class="mute" style="margin:0;font-size:14px">${esc(u.email)} ile giriş yaptın. Profilin ve kayıtların bu hesapta saklanıyor.</p><button class="btn out" data-act="signout" style="margin:0">Çıkış yap</button>`:`<p class="mute" style="margin:0;font-size:14px">Giriş yaparsan profilin ve kayıtların hesabında saklanır.</p><button class="btn red" data-act="account" style="margin:0">Giriş yap</button>`}</div>`+tabs();
 }
 function measSheet(){const t=new Date(),iso=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10),k=lastOf('kg'),w=lastOf('waist');
  openSheet(`<h3>Ölçü ekle</h3><p class="mute">Sadece birini de girebilirsin.</p>
