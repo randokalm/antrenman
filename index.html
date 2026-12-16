@@ -223,6 +223,7 @@ nav.tabs button span{display:none}
 nav.tabs button.on{background:var(--accbg2);color:var(--acc2)}nav.tabs button.on span{display:inline}
 nav.tabs svg{width:21px;height:21px}
 .save{bottom:calc(84px + env(safe-area-inset-bottom))}
+.sec .btn{margin-top:10px}.sec textarea{margin-top:14px!important}
 /* antrenman ekranı */
 .wtop{gap:12px;border-bottom:0;padding:12px 16px}
 .wtop .back{flex:none;width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;color:var(--ink)}
@@ -537,7 +538,7 @@ function vProgram(){
  <details class="rinfo"><summary>Otomatik süreler neye göre?</summary><p>Ağır compound hareketler (squat, bench, deadlift gibi, 5 ve altı tekrar): 3:00. Orta tekrarlı compound (6–8 tekrar): 2:30, daha yüksek tekrar: 2:00. İzolasyon hareketleri (curl, raise, extension, fly gibi): 1:30, 15 ve üstü tekrarda 1:00. Bu değerler set arası dinlenmeyle ilgili araştırmalardaki önerilere göre seçildi. Hareketler arası için net bir araştırma yok, ekipman hazırlığı için 2:00 varsayılan.</p></details>
  <div class="opt"><div><b>Kilit ekranında göster</b><span>iPhone Kestirmeler ile Saat uygulamasında zamanlayıcı başlatır (kurulum gerekir)</span></div><button class="sw ${S.cfg.shortcut?'on':''}" data-act="rcfg" data-k="shortcut" aria-label="Kestirme">${S.cfg.shortcut?'Açık':'Kapalı'}</button></div>
  </div>
- <p class="note">Sürüm 10 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
+ <p class="note">Sürüm 10.1 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
  <div class="sec"><h2>Yedek</h2><p class="mute" style="font-size:14px">${S.me?'Kayıtların hesabında saklanıyor. İstersen ayrıca bir kopyasını indirebilirsin.':"Kayıtlar sadece bu telefonda duruyor. Ana ekrandaki ikonu silersen veriler de silinir, o yüzden ara sıra yedek indir ya da giriş yap."}</p>
  <button class="btn" data-act="bsave">Yedeği indir</button>
  <button class="btn" data-act="bcopy">Yedeği metin olarak kopyala</button>
