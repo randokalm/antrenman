@@ -305,7 +305,8 @@ nav.tabs svg{width:21px;height:21px}
 .pstats div{background:var(--card);border-radius:18px;padding:14px 16px;display:grid;gap:2px}.pstats span{font-size:12px;color:var(--mute)}
 .pstats b{font:700 24px/1.15 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.pstats b small{font-size:14px;font-weight:600;color:var(--mute);margin-left:3px}
 .pstats em{font-style:normal;font-size:12px;font-weight:600}.dn,.upc{color:var(--acc2)}
-.bk{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:8px}.bk .link{cursor:pointer;font-size:14px}.bk+.msg:empty{display:none}
+.bk{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:8px}.bk .link{cursor:pointer;font-size:14px}.bk+.msg:empty{display:none}.bk+.bk{border-top:0;padding-top:0}.bk .dl{color:#ff6b70}
+.priv h4{font-size:15px;margin:14px 0 4px}.priv p{margin:0;font-size:14px;line-height:1.5;color:#c4cbd7}.priv b{color:var(--ink)}
 .ver{text-align:center;font-size:12px;color:#5f6878;margin:18px 0 0}
 .mnav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:18px;padding:6px;margin:4px 0 10px}
 .mnav b{font:600 17px "Inter Tight",sans-serif}.mnav button{width:44px;height:44px;border-radius:14px;background:var(--card2);font-size:24px;line-height:1;color:var(--ink)}.mnav button:disabled{opacity:.3}
@@ -424,6 +425,7 @@ function saveProfile(){LS.set('profile',S.profile);
  if(FB.user)FB.F.setDoc(FB.F.doc(FB.db,'users',FB.user.uid),{profile:S.profile,upd:Date.now()},{merge:true}).catch(e=>{if(e&&e.code==='permission-denied')toast('Profil kaydedilemedi, birazdan tekrar dene.')})}
 function savePrograms(){LS.set('programs',S.programs);LS.set('act',S.act);
  if(FB.user)FB.F.setDoc(FB.F.doc(FB.db,'users',FB.user.uid),{programs:S.programs,act:S.act||null,upd:Date.now()},{merge:true}).catch(e=>{if(e&&e.code==='permission-denied')toast('Program kaydedilemedi: en fazla '+LIMIT+' program olabilir.')})}
+setTimeout(()=>{try{if(sessionStorage.getItem('lwk.deleted')){sessionStorage.removeItem('lwk.deleted');toast('Verilerin silindi.')}}catch(e){}},300);
 function toast(t){let n=$('#toast');if(!n){n=document.createElement('div');n.id='toast';document.body.appendChild(n)}n.textContent=t;n.className='show';clearTimeout(n._t);n._t=setTimeout(()=>n.className='',3500)}
 
 /* ---------- hesap / firebase ---------- */
@@ -477,13 +479,46 @@ async function emailIn(create){if(!FB.ready)return;const {U,auth}=FB,em=($('#aem
  try{if(create&&pw.length<8){authMsg({code:'auth/weak-password'});return}if(create)await U.createUserWithEmailAndPassword(auth,em,pw);else await U.signInWithEmailAndPassword(auth,em,pw);closeSheet()}catch(e){authMsg(e)}}
 async function resetPw(){if(!FB.ready)return;const em=($('#aem').value||'').trim();const m=$('#amsg');if(!em){m.textContent='Önce e-posta adresini yaz.';m.className='amsg err';return}
  try{await FB.U.sendPasswordResetEmail(FB.auth,em);m.textContent='Şifre sıfırlama bağlantısı gönderildi, e-postanı kontrol et.';m.className='amsg'}catch(e){authMsg(e)}}
+const LOCAL_KEYS=['sessions','programs','act','active','owner','me','backupAt','pending','program','profile'];
+async function wipeLocal(){for(const k of LOCAL_KEYS)LS.del(k);
+ if(FB.ready)try{await FB.F.terminate(FB.db);await FB.F.clearIndexedDbPersistence(FB.db)}catch(e){}}
 async function signOutNow(){if(!FB.ready)return;
  for(const f of FB.subs)try{f()}catch(e){}FB.subs=[];
  try{await FB.U.signOut(FB.auth)}catch(e){}
  // bu cihazda önceki hesaptan iz kalmasın
- for(const k of ['sessions','programs','act','active','owner','me','backupAt','pending','program','profile'])LS.del(k);
- try{await FB.F.terminate(FB.db);await FB.F.clearIndexedDbPersistence(FB.db)}catch(e){}
- location.reload()}
+ await wipeLocal();location.reload()}
+function privacySheet(){openSheet(`<h3>Gizlilik</h3><div class="priv">
+ <h4>Neler saklanıyor</h4><p>Giriş yaparsan e-posta adresin, Google ile girersen Google hesabındaki adın. Programların, antrenman kayıtların, profil bilgilerin (ad, doğum tarihi, boy, profil fotoğrafı) ve girdiğin ölçüler (kilo, bel çevresi).</p>
+ <h4>Nerede saklanıyor</h4><p>Giriş yaptıysan Google Firebase üzerinde, Avrupa'daki sunucularda. Giriş yapmadıysan sadece bu telefonda.</p>
+ <h4>Kim görebilir</h4><p>Güvenlik kuralları gereği diğer kullanıcılar senin verilerini göremez. Uygulamayı yöneten kişi (Erdal Aşkın) teknik olarak Firebase yönetim panelinden verilere erişebilir. Veriler kimseyle paylaşılmaz, satılmaz, reklam ya da analiz için kullanılmaz.</p>
+ <h4>Üçüncü taraflar</h4><p>Giriş, veri saklama ve yazı tipleri için Google hizmetleri (Firebase, Google Fonts) kullanılıyor. Bu hizmetler çalışırken IP adresin gibi teknik bilgileri görebilir.</p>
+ <h4>Silme ve kopya alma</h4><p>Profil → Hesap → <b>Hesabı sil</b> ile hesabını ve bütün verilerini kalıcı olarak silebilirsin. <b>Yedeği indir</b> ile verilerinin bir kopyasını alabilirsin. Ölçü, fotoğraf ve diğer bilgileri istediğin zaman değiştirip silebilirsin.</p>
+ <h4>Haklar ve iletişim</h4><p>6698 sayılı KVKK kapsamındaki bilgi alma, düzeltme ve silme haklarını yukarıdaki yollarla ya da github.com/randokalm üzerinden iletişime geçerek kullanabilirsin.</p>
+ </div><button class="btn" data-act="close">Kapat</button>`,'priv')}
+function delSheet(){const cu=FB.ready&&FB.auth.currentUser,pw=cu&&cu.providerData.some(x=>x.providerId==='password')&&!cu.providerData.some(x=>x.providerId==='google.com');
+ if(!cu)return openSheet(`<h3>Verileri sil</h3><p class="mute">Bu telefondaki bütün antrenmanların, programların, profilin ve ölçülerin silinecek. Bu geri alınamaz. İstersen önce yedeğini indir.</p><button class="btn out" data-act="dellocal">Bu telefondaki verileri sil</button><button class="btn" data-act="close">Vazgeç</button>`,'del');
+ openSheet(`<h3>Hesabı sil</h3><p class="mute">Hesabın ve bu hesaptaki her şey kalıcı olarak silinir: antrenmanların, programların, profilin, fotoğrafın ve ölçülerin. Bu geri alınamaz. İstersen önce Profil'den yedeğini indir.</p>
+ ${pw?'<input id="dpw" type="password" autocomplete="current-password" placeholder="Onay için şifren">':'<p class="mute">Onay için Google hesabını bir kez daha seçmen istenecek.</p>'}
+ <p id="dmsg" class="amsg err"></p><button class="btn out" data-act="delacc">Hesabımı kalıcı olarak sil</button><button class="btn" data-act="close">Vazgeç</button>`,'del')}
+async function deleteAccount(btn){const m=$('#dmsg'),{U,F,db,auth}=FB,cu=auth.currentUser;if(!cu)return;
+ const say=(t,err=true)=>{m.className=err?'amsg err':'amsg';m.textContent=t},pwi=$('#dpw');
+ const recent=()=>Date.now()-Date.parse(cu.metadata.lastSignInTime||0)<4*60e3;
+ btn.disabled=true;
+ try{
+  if(pwi){if(!pwi.value){say('Şifreni yaz.');btn.disabled=false;return}say('Kontrol ediliyor…',false);await U.reauthenticateWithCredential(cu,U.EmailAuthProvider.credential(cu.email,pwi.value))}
+  else{try{const p=new U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await U.reauthenticateWithPopup(cu,p)}
+   catch(e){if(['auth/popup-closed-by-user','auth/cancelled-popup-request','auth/user-cancelled'].includes(e.code)){say('Onay yapılmadı, hesap silinmedi.');btn.disabled=false;return}
+    if(e.code==='auth/user-mismatch'){say('Giriş yaptığın Google hesabını seçmelisin.');btn.disabled=false;return}
+    if(!recent())throw {code:'auth/requires-recent-login'}}}
+  say('Siliniyor…',false);
+  for(const f of FB.subs)try{f()}catch(e){}FB.subs=[];
+  const uid=cu.uid,snap=await F.getDocs(F.collection(db,'users',uid,'sessions'));
+  let b=F.writeBatch(db),n=0;for(const d of snap.docs){b.delete(d.ref);if(++n%400===0){await b.commit();b=F.writeBatch(db)}}await b.commit();
+  await F.deleteDoc(F.doc(db,'users',uid));
+  await U.deleteUser(cu);
+  await wipeLocal();try{sessionStorage.setItem('lwk.deleted','1')}catch(e){}location.reload();
+ }catch(e){btn.disabled=false;const c=e&&e.code;
+  say(c==='auth/wrong-password'||c==='auth/invalid-credential'?'Şifre yanlış.':c==='auth/requires-recent-login'?'Güvenlik için çıkış yapıp tekrar giriş yap, sonra hemen yeniden dene.':c==='auth/too-many-requests'?'Çok fazla deneme yapıldı, biraz sonra tekrar dene.':'Silinemedi. İnternet bağlantını kontrol edip tekrar dene.')}}
 function acctSheet(){
  const u=FB.user;sheet.dataset.k='acct';
  if(u)return openSheet(`<h3>Hesap</h3><div class="who"><span class="av big">${esc(initial())}</span><div><b>${esc(u.name||'Hesabın')}</b><p class="mute">${esc(u.email)}</p></div></div>
@@ -497,7 +532,7 @@ function acctSheet(){
   <input id="apw" type="password" autocomplete="current-password" placeholder="Şifre (en az 8 karakter)" style="margin-top:8px">
   <p id="amsg" class="amsg"></p>
   <div class="two"><button class="btn red" data-act="ein" ${FB.ready?'':'disabled'}>Giriş yap</button><button class="btn" data-act="eup" ${FB.ready?'':'disabled'}>Hesap oluştur</button></div>
-  <button class="btn ghost" data-act="reset">Şifremi unuttum</button>`,'acct');
+  <button class="btn ghost" data-act="reset">Şifremi unuttum</button><p class="mute" style="font-size:13px;text-align:center;margin:6px 0 0">Giriş yaparak <button class="link" data-act="privacy" style="font-size:13px">gizlilik notunu</button> kabul etmiş olursun.</p>`,'acct');
 }
 const initial=()=>{const n=(S.profile&&S.profile.name)||(S.me&&(S.me.name||S.me.email))||'';return n?n.trim()[0].toLocaleUpperCase('tr-TR'):'?'};
 const firstName=()=>{const n=(S.profile&&S.profile.name)||(S.me&&S.me.name);return n?n.trim().split(/\s+/)[0]:''};
@@ -664,8 +699,9 @@ function vProfile(){const P=S.profile,age=ageOf(P.birth),k=lastOf('kg'),w=lastOf
   <label class="lab">Boy (cm)<input data-pf="height" inputmode="decimal" value="${esc(fmt(P.height))}" placeholder="180"></label></div>
  </div>
  <div class="pcard2"><h3>Hesap</h3>${u?`<p class="mute" style="margin:0;font-size:14px">${esc(u.email)} ile giriş yaptın. Profilin ve kayıtların bu hesapta saklanıyor.</p><button class="btn out" data-act="signout" style="margin:0">Çıkış yap</button>`:`<p class="mute" style="margin:0;font-size:14px">Giriş yaparsan profilin ve kayıtların hesabında saklanır.</p><button class="btn red" data-act="account" style="margin:0">Giriş yap</button>`}
-  <div class="bk"><button class="link" data-act="bsave">Yedeği indir</button><label class="link">Yedekten geri yükle<input type="file" id="bfile" accept=".json,application/json" hidden></label></div><p class="msg" id="bmsg" style="margin:0"></p></div>
- <p class="ver">Sürüm 12.3</p>`+tabs();
+  <div class="bk"><button class="link" data-act="bsave">Yedeği indir</button><label class="link">Yedekten geri yükle<input type="file" id="bfile" accept=".json,application/json" hidden></label></div>
+  <div class="bk"><button class="link" data-act="privacy">Gizlilik</button><button class="link dl" data-act="delsheet">${u?'Hesabı sil':'Verileri sil'}</button></div><p class="msg" id="bmsg" style="margin:0"></p></div>
+ <p class="ver">Sürüm 12.4</p>`+tabs();
 }
 function measSheet(){const t=new Date(),iso=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10),k=lastOf('kg'),w=lastOf('waist');
  openSheet(`<h3>Ölçü ekle</h3><p class="mute">Sadece birini de girebilirsin.</p>
@@ -796,6 +832,10 @@ document.addEventListener('click',async ev=>{
  case 'resume2':closeSheet();S.view='workout';render();break;
  case 'go':if(i>=0&&i<S.active.ex.length){S.cur=i;refreshEx();scrollTo({top:0})}break;
  case 'check':check(i);break;
+ case 'privacy':privacySheet();break;
+ case 'delsheet':delSheet();break;
+ case 'delacc':if(b.dataset.armed)deleteAccount(b);else{b.dataset.armed=1;b.textContent='Emin misin? Silmek için tekrar dokun'}break;
+ case 'dellocal':if(b.dataset.armed){wipeLocal().then(()=>{try{sessionStorage.setItem('lwk.deleted','1')}catch(e){}location.reload()})}else{b.dataset.armed=1;b.textContent='Emin misin? Silmek için tekrar dokun'}break;
  case 'hm':S.hm=(S.hm||0)+(+b.dataset.d);render();break;
  case 'profile':S.view='profile';S.mall=false;render();scrollTo(0,0);break;
  case 'madd':measSheet();break;
