@@ -274,6 +274,23 @@ nav.tabs svg{width:21px;height:21px}
 .rtxt b{font-size:24px}
 .rest button{height:44px;min-width:44px;border-radius:14px;background:var(--card2)}
 .wpad2{height:96px}
+/* rekorlar */
+:root{--gold:#f5b942;--goldbg:#2a2412}
+.srow.pr{background:var(--goldbg);border-color:var(--gold)}.srow.pr .sn{color:var(--gold)}
+.srow.pr .ck{background-color:var(--gold)}
+.srow .prl{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:2px 4px 3px 0;font-size:12px;color:#e8d3a0}
+.prb{flex:none;font-size:11px;font-weight:800;letter-spacing:.05em;color:#0b0d12;background:var(--gold);border-radius:6px;padding:3px 7px;white-space:nowrap}
+.chip.pr em{background:var(--gold);color:#0b0d12;font-weight:700}
+#prt{position:fixed;left:16px;right:16px;max-width:520px;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:12px;background:var(--gold);color:#0b0d12;border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.5);transform:translateY(12px);opacity:0;transition:.25s;pointer-events:none}
+#prt.show{transform:none;opacity:1}#prt svg{flex:none;width:28px;height:28px}#prt b{display:block;font:800 16px "Inter Tight",sans-serif}#prt span{font-size:13px;font-weight:500}
+.tiles .gold{color:var(--gold)}
+.prc{background:var(--card);border-radius:20px;padding:4px 16px;margin-top:14px}
+.prc .hd{display:flex;justify-content:space-between;align-items:center;padding:10px 0 6px}.prc .hd b{font-weight:600}
+.prr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.prr .st{flex:none;width:34px;height:34px;border-radius:10px;background:var(--goldbg);color:var(--gold);display:grid;place-items:center;font-weight:800}
+.prr .tx{flex:1;display:grid;min-width:0}.prr .tx b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prr .tx span{font-size:12px;color:var(--mute)}
+.prr .v{display:grid;justify-items:end}.prr .v b{font-size:14px;font-variant-numeric:tabular-nums}.prr .v span{font-size:12px;color:var(--up)}
+.sess .prb{margin-left:8px;vertical-align:2px}
 </style>
 <div id="sheet" hidden></div>
 
@@ -330,6 +347,24 @@ const ofProg=(s,P)=>s.prog===P.id||(!s.prog&&P.id==='p-ul');
 
 /* ---------- data helpers ---------- */
 const allSessions=()=>{const m=new Map();for(const s of S.sessions)m.set(s.id,s);return [...m.values()].sort((a,b)=>b.start-a.start)};
+/* rekorlar: en ağır kilo ya da aynı kiloda en çok tekrar */
+function prStep(st,kg,reps){if(!(kg>0)||!(reps>0))return null;const kk=String(kg);let r=null;
+ if(st.has){if(kg>st.mx)r={ty:'kg',prev:st.mx};else if(st.ra[kk]!=null&&reps>st.ra[kk])r={ty:'reps',prev:st.ra[kk]}}
+ st.has=true;if(kg>st.mx)st.mx=kg;if(!(st.ra[kk]>=reps))st.ra[kk]=reps;return r}
+let _prc=null;
+function prData(){const L=allSessions(),sig=L.length+':'+(L[0]?L[0].id+':'+(L[0].end||0):'')+':'+L.reduce((t,s)=>t+nsets(s),0);if(_prc&&_prc.sig===sig)return _prc;
+ const B={},per={},all=[];
+ for(const s of L.slice().reverse()){const out=[];for(const e of s.ex){const k=key(e.name),st=B[k]||(B[k]={mx:0,ra:{},has:false});
+  for(const x of e.sets){const kg=num(x.kg),reps=num(x.reps),r=prStep(st,kg,reps);if(r){const o={name:e.name,kg,reps,...r,t:s.start,sid:s.id};out.push(o);all.push(o)}}}
+  per[s.id]=out}
+ return _prc={sig,B,per,all:all.reverse()}}
+function activePR(){const a=S.active;if(!a)return [];const {B}=prData();
+ return a.ex.map(e=>{const st=clone(B[key(e.name)]||{mx:0,ra:{},has:false});return e.sets.map(x=>x.done?prStep(st,num(x.kg),num(x.reps)):null)})}
+const prText=r=>r.ty==='kg'?`En ağır kilo · önceki ${fmt(r.prev)} kg`:`${fmt(r.kg)} kg'da en çok tekrar · önceki ${r.prev}`;
+const prDelta=r=>r.ty==='kg'?`+${fmt(r.kg-r.prev)} kg`:`+${r.reps-r.prev} tekrar`;
+function prToast(name,x){let n=$('#prt');if(!n){n=document.createElement('div');n.id='prt';n.setAttribute('role','status');document.body.appendChild(n)}
+ n.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><div><b>Yeni rekor!</b><span>${esc(name)} · ${esc(fmt(x.kg))} kg × ${esc(x.reps)}</span></div>`;
+ n.className='show';clearTimeout(n._t);n._t=setTimeout(()=>n.className='',3500)}
 function lastFor(name,skipId){const k=key(name);for(const s of allSessions()){if(s.id===skipId)continue;const e=s.ex.find(x=>key(x.name)===k&&x.sets.length);if(e)return{date:s.start,sets:e.sets,name:s.name}}return null}
 const progEx=name=>{const k=key(name);for(const w of S.programs.flatMap(p=>p.workouts))for(const e of w.ex)if(key(e.name)===k)return e;return null};
 const vol=s=>s.ex.reduce((t,e)=>t+e.sets.reduce((u,x)=>u+(x.kg||0)*(x.reps||0),0),0);
@@ -452,17 +487,20 @@ function weekVols(n){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate(
  for(let k=n-1;k>=0;k--){const s0=d.getTime()-k*7*864e5,e0=s0+7*864e5;o.push(L.filter(x=>x.start>=s0&&x.start<e0).reduce((t,x)=>t+vol(x),0))}return o}
 function spark(v){const m=Math.max(...v);if(!m)return '<svg viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="30" x2="140" y2="30" stroke="#252b37" stroke-width="2"/></svg>';
  return `<svg viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true"><polyline points="${v.map((x,i)=>`${(i*140/(v.length-1)).toFixed(1)},${(30-x/m*26).toFixed(1)}`).join(' ')}" fill="none" stroke="#3d8bff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
+const prRow=r=>`<div class="prr"><span class="st" aria-hidden="true">★</span><span class="tx"><b>${esc(r.name)}</b><span>${r.ty==='kg'?'En ağır kilo':'Aynı kiloda daha çok tekrar'} · ${esc(ago(r.t))}</span></span><span class="v"><b>${esc(fmt(r.kg))} × ${esc(r.reps)}</b><span>${esc(prDelta(r))}</span></span></div>`;
 function vHome(){
  const P=cur(),W=P?P.workouts:[],last=lastByWorkout(),nx=nextWorkout(),a=S.active,fn=firstName(),wc=weekCount();
  const ni=W.findIndex(w=>w.id===nx),nw=W[ni];
  const wv=weekVols(8),thisW=wv[wv.length-1];
  const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const M=allSessions().filter(s=>s.start>=m0.getTime());
+ const PRS=prData().all,MP=PRS.filter(r=>r.t>=m0.getTime());
  const hero=a?`<div class="nextc"><div class="r1"><div><small>DEVAM EDİYOR</small><h2>${esc(a.name)}</h2><span class="m"><span class="rc">${clock((Date.now()-a.start)/1000)}</span> geçti</span></div>${ring(wc,W.length)}</div><button class="go" data-act="resume">Antrenmana dön</button></div>`
   :nw?`<div class="nextc"><div class="r1"><div><small>SIRADAKİ ANTRENMAN</small><h2>${esc(nw.name)}</h2><span class="m">${nw.ex.length} egzersiz · ${last[nw.id]?'son: '+esc(ago(last[nw.id])):'henüz yapılmadı'}</span></div>${ring(wc,W.length)}</div><button class="go" data-act="start" data-w="${ni}">Antrenmana başla</button></div>`:'';
  return `<header class="hero"><div><p class="date">${esc(today())}</p><h1>${fn?'Merhaba, '+esc(fn):'Bugün ne çalışıyoruz?'}</h1></div>${avatar()}</header>
  ${!S.me&&allSessions().length?'<button class="banner" data-act="account"><b>Kayıtların sadece bu telefonda</b><span>Giriş yap, hesabında saklansın ›</span></button>':''}
  ${hero}${weekStrip()}
- ${allSessions().length?`<div class="tiles"><div><span>Bu hafta hacim</span><b>${(thisW/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})} t</b>${spark(wv)}</div><div><span>Bu ay antrenman</span><b>${M.length}</b><span>${M.reduce((t,s)=>t+nsets(s),0)} set · ${(M.reduce((t,s)=>t+vol(s),0)/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})} t</span></div></div>`:''}
+ ${allSessions().length?`<div class="tiles"><div><span>Bu hafta hacim</span><b>${(thisW/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})} t</b>${spark(wv)}</div><div><span>Bu ay rekor</span><b class="gold">★ ${MP.length}</b><span>${MP.length?new Set(MP.map(r=>key(r.name))).size+' farklı harekette':M.length+' antrenman · henüz rekor yok'}</span></div></div>`:''}
+ ${PRS.length?`<div class="prc"><div class="hd"><b>Son rekorlar</b>${PRS.length>3?'<button class="link" data-act="prall">Tümü</button>':''}</div>${PRS.slice(0,3).map(prRow).join('')}</div>`:''}
  ${P?`<div class="wkhead"><h3 class="sub">${esc(P.name)}</h3>${S.programs.length>1?'<button class="link" data-act="switch">Programı değiştir</button>':''}</div>`:`<div class="emptyp"><b>Henüz bir programın yok</b><p>Hazır bir programı kopyalayabilir ya da kendi programını sıfırdan oluşturabilirsin.</p><button class="btn red" data-act="padd2">+ Program ekle</button></div>`}
  ${P&&!W.length?'<div class="empty">Bu programda gün yok. Program sekmesinden gün ekle.</div>':''}
  <div class="days2">${W.map((w,i)=>`<button class="drow ${w.id===nx?'next':''}" data-act="start" data-w="${i}"><span class="lt">${esc(w.id)}</span><span class="tx"><b>${esc(w.name)}</b><span>${w.ex.length} egzersiz · ${last[w.id]?esc(ago(last[w.id])):'henüz yok'}</span></span>${w.id===nx?'<span class="tag">Sıradaki</span>':CHEV}</button>`).join('')}</div>
@@ -473,7 +511,7 @@ function vHistory(){
  const L=allSessions();let m='',out='';
  for(const s of L){const mm=new Date(s.start).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});if(mm!==m){m=mm;out+=`<h3 class="month">${esc(mm)}</h3>`}
   const dur=s.end?Math.round((s.end-s.start)/60000):0;
-  out+=`<button class="sess" data-act="sess" data-id="${esc(s.id)}"><b>${esc(s.name)}</b><span class="r">${esc(dLong(s.start))}</span><span class="m">${nsets(s)} set · ${Math.round(vol(s)).toLocaleString('tr-TR')} kg hacim${dur?' · '+dur+' dk':''}</span></button>`}
+  const np=(prData().per[s.id]||[]).length;out+=`<button class="sess" data-act="sess" data-id="${esc(s.id)}"><b>${esc(s.name)}${np?`<span class="prb">★ ${np} rekor</span>`:''}</b><span class="r">${esc(dLong(s.start))}</span><span class="m">${nsets(s)} set · ${Math.round(vol(s)).toLocaleString('tr-TR')} kg hacim${dur?' · '+dur+' dk':''}</span></button>`}
  const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const M=L.filter(s=>s.start>=m0.getTime());
  const stat=L.length?`<h3 class="sub" style="margin-top:4px">Bu ay</h3><div class="stats"><div><b>${M.length}</b><span>antrenman</span></div><div><b>${M.reduce((t,s)=>t+nsets(s),0)}</b><span>set</span></div><div><b>${(M.reduce((t,s)=>t+vol(s),0)/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})} ton</b><span>toplam hacim</span></div></div>`:'';
  return `<header class="hero"><div><p class="date">Toplam ${L.length} antrenman</p><h1>Geçmiş</h1></div>${avatar()}</header>${stat}${out||'<div class="empty">Henüz kayıtlı antrenman yok. Bir günü bitirdiğinde burada görünecek.</div>'}`+tabs();
@@ -491,25 +529,25 @@ function exBody(){
  const rg=/^(\d+)\s*-\s*(\d+)$/.exec(e.t.reps||''),hi=rg?+rg[2]:(/^\d+$/.test(e.t.reps||'')?+e.t.reps:0);
  const hint=prev&&hi&&prev.sets.length&&prev.sets.every(s=>(s.reps||0)>=hi)?`<p class="hint">Geçen sefer tüm setlerde ${hi} tekrara ulaştın, kiloyu artırabilirsin.</p>`:'';
  const today=Math.max(0,...e.sets.filter(s=>s.done).map(s=>e1(num(s.kg),num(s.reps)))),pb=prev?Math.max(0,...prev.sets.map(s=>e1(s.kg,s.reps))):0;
- const ci=e.sets.findIndex(s=>!s.done);
+ const ci=e.sets.findIndex(s=>!s.done),PR=(activePR()[S.cur])||[],hb=(prData().B[key(e.name)]);
  const tg=[e.sets.length+' set',e.t.reps?e.t.reps+' tekrar':'',e.t.rir!=null&&e.t.rir!==''?'RIR '+e.t.rir:''].filter(Boolean).join(' · ');
  return `<div class="excard"><div class="exh"><div><small>EGZERSİZ ${S.cur+1} / ${a.ex.length}</small><h2 class="exn">${esc(e.name)}</h2><span class="tg">${esc(tg)}</span></div><div class="ib"><button data-act="exhist" aria-label="Tarih">${I.hist}</button><button data-act="exchart" aria-label="Grafik">${I.chart}</button></div></div>
- <p class="prev">${prev?`Geçen sefer · ${esc(dShort(prev.date))}: <b>${prev.sets.map(s=>`${esc(fmt(s.kg)||'–')}×${esc(s.reps??'–')}${s.rir!=null?' @'+esc(fmt(s.rir)):''}`).join('  ·  ')}</b>`:'Bu egzersiz için önceki kayıt yok.'}</p>${hint}
+ <p class="prev">${prev?`Geçen sefer · ${esc(dShort(prev.date))}: <b>${prev.sets.map(s=>`${esc(fmt(s.kg)||'–')}×${esc(s.reps??'–')}${s.rir!=null?' @'+esc(fmt(s.rir)):''}`).join('  ·  ')}</b>${hb&&hb.mx>0?`<br>En ağır: <b>${esc(fmt(hb.mx))} kg × ${esc(hb.ra[String(hb.mx)]??'–')}</b>`:''}`:'Bu egzersiz için önceki kayıt yok.'}</p>${hint}
  <div><div class="shead"><span>SET</span><span>KG</span><span>TEKRAR</span><span>RIR</span><span></span></div>
- ${e.sets.map((s,i)=>{const p=phFor(e,i,prev);return `<div class="srow ${s.done?'done':''} ${i===ci?'cur':''}"><span class="sn">${i+1}</span><input data-i="${i}" data-f="kg" inputmode="decimal" autocomplete="off" aria-label="Set ${i+1} kilo" value="${esc(s.kg)}" placeholder="${esc(p.kg)}"><input data-i="${i}" data-f="reps" inputmode="numeric" autocomplete="off" aria-label="Set ${i+1} tekrar" value="${esc(s.reps)}" placeholder="${esc(p.reps)}"><input data-i="${i}" data-f="rir" inputmode="decimal" autocomplete="off" aria-label="Set ${i+1} RIR" value="${esc(s.rir)}" placeholder="${esc(p.rir)}"><button class="ck" data-act="check" data-i="${i}" aria-label="Set ${i+1} tamam"></button></div>`}).join('')}</div>
+ ${e.sets.map((s,i)=>{const p=phFor(e,i,prev);const r=PR[i];return `<div class="srow ${s.done?'done':''} ${r?'pr':''} ${i===ci?'cur':''}"><span class="sn">${i+1}</span><input data-i="${i}" data-f="kg" inputmode="decimal" autocomplete="off" aria-label="Set ${i+1} kilo" value="${esc(s.kg)}" placeholder="${esc(p.kg)}"><input data-i="${i}" data-f="reps" inputmode="numeric" autocomplete="off" aria-label="Set ${i+1} tekrar" value="${esc(s.reps)}" placeholder="${esc(p.reps)}"><input data-i="${i}" data-f="rir" inputmode="decimal" autocomplete="off" aria-label="Set ${i+1} RIR" value="${esc(s.rir)}" placeholder="${esc(p.rir)}"><button class="ck" data-act="check" data-i="${i}" aria-label="Set ${i+1} tamam"></button>${r?`<div class="prl"><span class="prb">★ REKOR</span>${esc(prText({...r,kg:num(s.kg),reps:num(s.reps)}))}</div>`:''}</div>`}).join('')}</div>
  <div class="setbtns"><button class="btn" data-act="addset">+ Set ekle</button><button class="btn small" data-act="delset" ${e.sets.length?'':'disabled'}>Son seti sil</button></div>
  ${today?`<p class="best">Bugünkü en iyi set: tahmini 1RM ${fmt(today)} kg${pb?` (geçen sefer ${fmt(pb)} kg${today>pb?', <span style="color:var(--up)">yükseldi</span>':''})`:''}</p>`:''}</div>
  <div class="exnote"><textarea data-f="note" placeholder="Not ekle (koltuk ayarı, his, vb.)" aria-label="Egzersiz notu">${esc(e.note||'')}</textarea></div>
  <div class="nav2"><button class="btn" data-act="go" data-i="${S.cur-1}" ${S.cur>0?'':'disabled style="opacity:.35"'}>‹ Önceki</button><button class="btn" data-act="go" data-i="${S.cur+1}" ${S.cur<a.ex.length-1?'':'disabled style="opacity:.35"'}>Sonraki ›</button></div><div class="wpad2"></div>`;
 }
-const tile=(e,i)=>{const d=e.sets.filter(s=>s.done).length,n=e.sets.length,ok=n&&d===n;return `<button class="chip ${i===S.cur?'on':''} ${ok?'ok':d?'part':''}" data-act="go" data-i="${i}" aria-label="${esc(e.name)}, ${d} / ${n} set"><b>${i+1}</b><span>${esc(e.name)}</span><em>${d}/${n}</em></button>`};
+const tile=(e,i,_,P)=>{const d=e.sets.filter(s=>s.done).length,n=e.sets.length,ok=n&&d===n,pr=((P||activePR())[i]||[]).some(Boolean);return `<button class="chip ${i===S.cur?'on':''} ${ok?'ok':d?'part':''} ${pr?'pr':''}" data-act="go" data-i="${i}" aria-label="${esc(e.name)}, ${d} / ${n} set${pr?', rekor':''}"><b>${i+1}</b><span>${esc(e.name)}</span><em>${pr?'★ ':''}${d}/${n}</em></button>`};
 const ADDCHIP='<button class="chip add" data-act="addex" aria-label="Egzersiz ekle">+</button>';
 function vWorkout(){const a=S.active;
  return `<header class="wtop"><button class="back" data-act="tab" data-v="home" aria-label="Ana sayfa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="tt"><h2>${esc(a.name)}</h2><span id="tm" class="tm">${clock((Date.now()-a.start)/1000)}</span></div><button class="finish" data-act="finish">Bitir</button></header>
- <div class="chips2" id="strip">${a.ex.map(tile).join('')}${ADDCHIP}</div>
+ <div class="chips2" id="strip">${(P=>a.ex.map((e,i)=>tile(e,i,0,P)).join(''))(activePR())}${ADDCHIP}</div>
  <section id="ex">${exBody()}</section><div id="rest" class="rest" hidden></div>`;
 }
-function refreshEx(){$('#ex').innerHTML=exBody();$('#strip').innerHTML=S.active.ex.map(tile).join('')+ADDCHIP;const t=$('.chip.on');if(t)t.scrollIntoView({inline:'nearest',block:'nearest'});tickRest()}
+function refreshEx(){$('#ex').innerHTML=exBody();{const P=activePR();$('#strip').innerHTML=S.active.ex.map((e,i)=>tile(e,i,0,P)).join('')+ADDCHIP}const t=$('.chip.on');if(t)t.scrollIntoView({inline:'nearest',block:'nearest'});tickRest()}
 
 function progCard(p){const on=p.id===(cur()&&cur().id);
  return `<div class="pcard ${on?'on':''}"><div class="pc1"><div><b>${esc(p.name)}</b><span>${esc(p.author?p.author+' · ':'')}${p.workouts.length} gün</span></div>${on?'<span class="tag">Aktif</span>':`<button class="btn small" data-act="pact" data-id="${esc(p.id)}">Aktif yap</button>`}</div>
@@ -539,7 +577,7 @@ function vProgram(){
  <details class="rinfo"><summary>Otomatik süreler neye göre?</summary><p>Ağır compound hareketler (squat, bench, deadlift gibi, 5 ve altı tekrar): 3:00. Orta tekrarlı compound (6–8 tekrar): 2:30, daha yüksek tekrar: 2:00. İzolasyon hareketleri (curl, raise, extension, fly gibi): 1:30, 15 ve üstü tekrarda 1:00. Bu değerler set arası dinlenmeyle ilgili araştırmalardaki önerilere göre seçildi. Hareketler arası için net bir araştırma yok, ekipman hazırlığı için 2:00 varsayılan.</p></details>
  <div class="opt"><div><b>Kilit ekranında göster</b><span>iPhone Kestirmeler ile Saat uygulamasında zamanlayıcı başlatır (kurulum gerekir)</span></div><button class="sw ${S.cfg.shortcut?'on':''}" data-act="rcfg" data-k="shortcut" aria-label="Kestirme">${S.cfg.shortcut?'Açık':'Kapalı'}</button></div>
  </div>
- <p class="note">Sürüm 10.2 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
+ <p class="note">Sürüm 11 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
  <div class="sec"><h2>Yedek</h2><p class="mute" style="font-size:14px">${S.me?'Kayıtların hesabında saklanıyor. İstersen ayrıca bir kopyasını indirebilirsin.':"Kayıtlar sadece bu telefonda duruyor. Ana ekrandaki ikonu silersen veriler de silinir, o yüzden ara sıra yedek indir ya da giriş yap."}</p>
  <button class="btn" data-act="bsave">Yedeği indir</button>
  <button class="btn" data-act="bcopy">Yedeği metin olarak kopyala</button>
@@ -560,6 +598,7 @@ function startEdit(id){const p=S.programs.find(x=>x.id===id);if(!p)return;S.edit
 const nextLetter=D=>{const used=new Set(D.workouts.map(w=>w.id));for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')if(!used.has(c))return c;return 'G'+D.workouts.length};
 function render(){
  if(S.view==='workout'&&!S.active)S.view='home';
+ {const t=$('#prt');if(t&&S.view!=='workout')t.className=''}
  app.innerHTML=S.view==='workout'?vWorkout():S.view==='history'?vHistory():S.view==='program'?vProgram():vHome();
  if(S.view==='workout'){const t=$('.chip.on');if(t)t.scrollIntoView({inline:'nearest',block:'nearest'});tickRest()}
 }
@@ -631,6 +670,7 @@ function check(i){
   let reps=s.reps;if(reps===''){if(/^\d+$/.test(p.reps))reps=p.reps;else{refreshEx();const r=document.querySelector(`#ex input[data-i="${i}"][data-f="reps"]`);if(r){r.classList.add('err');r.placeholder='kaç?';r.focus()}return}}
   if(s.kg==='')s.kg=p.kg;if(s.rir==='')s.rir=p.rir;s.reps=reps;
   s.done=true;
+  {const r=(activePR()[S.cur]||[])[i];if(r)prToast(e.name,{kg:num(s.kg),reps:num(s.reps)})}
   const allDone=e.sets.every(x=>x.done),nx=a.ex.findIndex((x,j)=>j!==S.cur&&!x.sets.every(y=>y.done));
   if(allDone&&nx>=0)startRest(S.cfg.exRest,'ex',a.ex[nx].name);else if(!allDone)startRest(restFor(e),'set');else stopRest();
  }
@@ -673,6 +713,7 @@ document.addEventListener('click',async ev=>{
  case 'resume2':closeSheet();S.view='workout';render();break;
  case 'go':if(i>=0&&i<S.active.ex.length){S.cur=i;refreshEx();scrollTo({top:0})}break;
  case 'check':check(i);break;
+ case 'prall':openSheet(`<h3>Rekorların</h3>${prData().all.slice(0,50).map(prRow).join('')}<button class="btn" data-act="close">Kapat</button>`);break;
  case 'addset':{const e=S.active.ex[S.cur];e.sets.push({kg:'',reps:'',rir:'',done:false});saveActive();refreshEx();break}
  case 'delset':S.active.ex[S.cur].sets.pop();saveActive();refreshEx();break;
  case 'rskip':{const R=S.active&&S.active.rest;stopRest();if(R&&R.kind==='ex'){const nx=S.active.ex.findIndex(x=>!x.sets.every(y=>y.done));if(nx>=0&&nx!==S.cur){S.cur=nx;refreshEx();scrollTo({top:0})}}break}
