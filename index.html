@@ -291,6 +291,29 @@ nav.tabs svg{width:21px;height:21px}
 .prr .tx{flex:1;display:grid;min-width:0}.prr .tx b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prr .tx span{font-size:12px;color:var(--mute)}
 .prr .v{display:grid;justify-items:end}.prr .v b{font-size:14px;font-variant-numeric:tabular-nums}.prr .v span{font-size:12px;color:var(--up)}
 .sess .prb{margin-left:8px;vertical-align:2px}
+/* profil */
+.av{overflow:hidden;padding:0}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.ptop{display:flex;align-items:center;gap:12px;padding:16px 0 12px}.ptop h1{font-size:26px;flex:1}
+.ptop .back{flex:none;width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;color:var(--ink)}.ptop .back svg{width:20px;height:20px}
+.phero{background:var(--card);border-radius:24px;padding:22px 16px 18px;display:grid;justify-items:center;gap:6px;text-align:center}
+.pav{position:relative;width:104px;height:104px;border-radius:50%;background:var(--card2);border:3px solid var(--acc);display:grid;place-items:center;overflow:hidden;font:700 40px "Inter Tight",sans-serif;color:var(--ink)}
+.pav img{width:100%;height:100%;object-fit:cover}
+.pphoto{display:flex;gap:8px;margin:6px 0 2px}.pphoto label,.pphoto button{min-height:40px;border-radius:12px;background:var(--card2);padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
+.pphoto label svg{width:18px;height:18px;color:var(--acc2)}.pphoto button{color:var(--mute)}
+.phero h2{font-size:22px;margin-top:6px}.phero p{margin:0;font-size:13px;color:var(--mute)}
+.pstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.pstats div{background:var(--card);border-radius:18px;padding:14px 16px;display:grid;gap:2px}.pstats span{font-size:12px;color:var(--mute)}
+.pstats b{font:700 24px/1.15 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.pstats b small{font-size:14px;font-weight:600;color:var(--mute);margin-left:3px}
+.pstats em{font-style:normal;font-size:12px;font-weight:600}.dn,.upc{color:var(--acc2)}
+.pcard2{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;display:grid;gap:12px}
+.pcard2 h3{font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.pcard2 .lab{margin:0}.pcard2 input{background:var(--bg);border-color:transparent;border-radius:12px}
+.prow3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.mrow .d{flex:1;font-size:14px}.mrow .v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.mrow .v span{display:block;font-size:12px;font-weight:500}
+.mrow button{flex:none;width:36px;height:36px;border-radius:10px;color:var(--mute);font-size:20px}
+.pchart{width:100%;height:110px;display:block}
+.addm{min-height:40px;border-radius:12px;background:var(--accbg2);color:var(--acc2);font-size:14px;font-weight:600;padding:0 14px}
 /* set kutucukları */
 .sps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
 .sp{display:grid;gap:1px;min-width:78px;background:var(--card2);border-radius:10px;padding:6px 10px}
@@ -350,7 +373,7 @@ const OWNER_UID='uWALkvJ6tvd3T3xBAHX3vrYERC63',LIMIT=2;
 (function(){if(LS.get('programs',null))return;const old=LS.get('program',null),ses=LS.get('sessions',[]);let P=[],act=null;
  if(old||ses.length){P=[{id:'p-ul',name:'Upper Lower Workout',author:'Erdal Aşkın',workouts:(old&&old.workouts)||clone(DEF.workouts)}];act='p-ul';for(const s of ses)if(!s.prog)s.prog='p-ul';LS.set('sessions',ses)}
  LS.set('programs',P);LS.set('act',act);LS.del('program')})();
-const S={programs:LS.get('programs',[]),act:LS.get('act',null),edit:null,sessions:LS.get('sessions',[]).concat(LS.get('pending',[])),active:LS.get('active',null),view:'home',cur:0,pw:0,draft:null,rest:null};
+const S={profile:LS.get('profile',{}),programs:LS.get('programs',[]),act:LS.get('act',null),edit:null,sessions:LS.get('sessions',[]).concat(LS.get('pending',[])),active:LS.get('active',null),view:'home',cur:0,pw:0,draft:null,rest:null};
 const cur=()=>S.programs.find(p=>p.id===S.act)||S.programs[0]||null;
 const isErdal=()=>!!(FB.user&&FB.user.uid===OWNER_UID);
 const canAdd=()=>isErdal()||S.programs.length<LIMIT;
@@ -391,6 +414,8 @@ const clean=s=>{const c=clone(s);delete c._local;return c};
 function writeSession(s){if(!FB.user)s._local=true;else delete s._local;S.sessions=S.sessions.filter(x=>x.id!==s.id);S.sessions.push(s);persist();
  if(FB.user)FB.F.setDoc(FB.F.doc(FB.db,'users',FB.user.uid,'sessions',s.id),clean(s)).catch(()=>{})}
 function removeSession(id){S.sessions=S.sessions.filter(s=>s.id!==id);persist();if(FB.user)FB.F.deleteDoc(FB.F.doc(FB.db,'users',FB.user.uid,'sessions',id)).catch(()=>{})}
+function saveProfile(){LS.set('profile',S.profile);
+ if(FB.user)FB.F.setDoc(FB.F.doc(FB.db,'users',FB.user.uid),{profile:S.profile,upd:Date.now()},{merge:true}).catch(e=>{if(e&&e.code==='permission-denied')toast('Profil kaydedilemedi, birazdan tekrar dene.')})}
 function savePrograms(){LS.set('programs',S.programs);LS.set('act',S.act);
  if(FB.user)FB.F.setDoc(FB.F.doc(FB.db,'users',FB.user.uid),{programs:S.programs,act:S.act||null,upd:Date.now()},{merge:true}).catch(e=>{if(e&&e.code==='permission-denied')toast('Program kaydedilemedi: en fazla '+LIMIT+' program olabilir.')})}
 function toast(t){let n=$('#toast');if(!n){n=document.createElement('div');n.id='toast';document.body.appendChild(n)}n.textContent=t;n.className='show';clearTimeout(n._t);n._t=setTimeout(()=>n.className='',3500)}
@@ -426,7 +451,9 @@ function onUser(u){
   if(d&&Array.isArray(d.programs)){if(!S.draft){S.programs=clone(d.programs);S.act=d.act||null;LS.set('programs',S.programs);LS.set('act',S.act)}}
   else if(d&&d.program&&Array.isArray(d.program.workouts)){S.programs=[{id:'p-ul',name:'Upper Lower Workout',author:'Erdal Aşkın',workouts:clone(d.program.workouts)}];S.act='p-ul';savePrograms()}
   else if(!snap.metadata.fromCache&&firstHere&&S.programs.length)savePrograms();
-  if(S.view!=='workout'&&!S.draft)render();
+  if(d&&d.profile&&typeof d.profile==='object'){S.profile=clone(d.profile);LS.set('profile',S.profile)}
+  else if(!snap.metadata.fromCache&&(S.profile.photo||(S.profile.meas||[]).length||S.profile.height||S.profile.birth||S.profile.name))saveProfile();
+  if(S.view!=='workout'&&!S.draft&&!(S.view==='profile'&&document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pf))render();
  },()=>{}));
  FB.subs.push(F.onSnapshot(F.collection(db,'users',uid,'sessions'),snap=>{
   if(snap.metadata.fromCache&&snap.empty)return;
@@ -448,7 +475,7 @@ async function signOutNow(){if(!FB.ready)return;
  for(const f of FB.subs)try{f()}catch(e){}FB.subs=[];
  try{await FB.U.signOut(FB.auth)}catch(e){}
  // bu cihazda önceki hesaptan iz kalmasın
- for(const k of ['sessions','programs','act','active','owner','me','backupAt','pending','program'])LS.del(k);
+ for(const k of ['sessions','programs','act','active','owner','me','backupAt','pending','program','profile'])LS.del(k);
  try{await FB.F.terminate(FB.db);await FB.F.clearIndexedDbPersistence(FB.db)}catch(e){}
  location.reload()}
 function acctSheet(){
@@ -466,8 +493,8 @@ function acctSheet(){
   <div class="two"><button class="btn red" data-act="ein" ${FB.ready?'':'disabled'}>Giriş yap</button><button class="btn" data-act="eup" ${FB.ready?'':'disabled'}>Hesap oluştur</button></div>
   <button class="btn ghost" data-act="reset">Şifremi unuttum</button>`,'acct');
 }
-const initial=()=>{const n=(S.me&&(S.me.name||S.me.email))||'';return n?n.trim()[0].toLocaleUpperCase('tr-TR'):'?'};
-const firstName=()=>{const n=S.me&&S.me.name;return n?n.trim().split(/\s+/)[0]:''};
+const initial=()=>{const n=(S.profile&&S.profile.name)||(S.me&&(S.me.name||S.me.email))||'';return n?n.trim()[0].toLocaleUpperCase('tr-TR'):'?'};
+const firstName=()=>{const n=(S.profile&&S.profile.name)||(S.me&&S.me.name);return n?n.trim().split(/\s+/)[0]:''};
 function saveActive(){if(S.active){S.active.upd=Date.now();LS.set('active',S.active)}else LS.del('active')}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 let wake=null;
@@ -488,7 +515,7 @@ const tabs=()=>`<nav class="tabs">${[['home','Antrenman',I.dumb],['history','Ge�
 function backupNote(){const n=allSessions().length,b=LS.get('backupAt',0);if(n<4)return'';const d=Math.round((Date.now()-b)/864e5);if(b&&d<14)return'';
  return `<p class="note">${b?`Son yedek ${d} gün önce alındı.`:'Henüz yedek almadın.'} Veriler sadece bu telefonda; Program sekmesinin altından yedek indirebilirsin.</p>`}
 const today=()=>new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
-const avatar=()=>`<button class="av" data-act="account" aria-label="Hesap">${S.me?esc(initial()):'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'}</button>`;
+const avatar=()=>`<button class="av" data-act="profile" aria-label="Profil">${S.profile.photo?`<img src="${esc(S.profile.photo)}" alt="">`:(S.me||S.profile.name)?esc(initial()):'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'}</button>`;
 function weekStrip(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));const L=allSessions(),t=sod(Date.now());
  return `<div class="wk">${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map((n,i)=>{const s=d.getTime()+i*864e5,e=s+864e5,x=L.find(v=>v.start>=s&&v.start<e);return `<div class="wd ${x?'on':''} ${s===t?'today':''}"><span>${n}</span><b>${x?esc(x.workout):new Date(s).getDate()}</b></div>`}).join('')}</div>`}
 function lastCard(){const s=allSessions()[0];if(!s)return'';const dur=s.end?Math.round((s.end-s.start)/60000):0;
@@ -589,7 +616,7 @@ function vProgram(){
  <details class="rinfo"><summary>Otomatik süreler neye göre?</summary><p>Ağır compound hareketler (squat, bench, deadlift gibi, 5 ve altı tekrar): 3:00. Orta tekrarlı compound (6–8 tekrar): 2:30, daha yüksek tekrar: 2:00. İzolasyon hareketleri (curl, raise, extension, fly gibi): 1:30, 15 ve üstü tekrarda 1:00. Bu değerler set arası dinlenmeyle ilgili araştırmalardaki önerilere göre seçildi. Hareketler arası için net bir araştırma yok, ekipman hazırlığı için 2:00 varsayılan.</p></details>
  <div class="opt"><div><b>Kilit ekranında göster</b><span>iPhone Kestirmeler ile Saat uygulamasında zamanlayıcı başlatır (kurulum gerekir)</span></div><button class="sw ${S.cfg.shortcut?'on':''}" data-act="rcfg" data-k="shortcut" aria-label="Kestirme">${S.cfg.shortcut?'Açık':'Kapalı'}</button></div>
  </div>
- <p class="note">Sürüm 11.1 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
+ <p class="note">Sürüm 12 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
  <div class="sec"><h2>Yedek</h2><p class="mute" style="font-size:14px">${S.me?'Kayıtların hesabında saklanıyor. İstersen ayrıca bir kopyasını indirebilirsin.':"Kayıtlar sadece bu telefonda duruyor. Ana ekrandaki ikonu silersen veriler de silinir, o yüzden ara sıra yedek indir ya da giriş yap."}</p>
  <button class="btn" data-act="bsave">Yedeği indir</button>
  <button class="btn" data-act="bcopy">Yedeği metin olarak kopyala</button>
@@ -608,10 +635,48 @@ function addSheet(){
 function addProgram(p){if(!canAdd()){addSheet();return}S.programs.push(p);if(!S.act||!cur()||S.programs.length===1)S.act=p.id;savePrograms()}
 function startEdit(id){const p=S.programs.find(x=>x.id===id);if(!p)return;S.edit=id;S.draft=clone(p);S.pw=0;S.view='program';render();const e=$('#editor');if(e)e.scrollIntoView({block:'start'})}
 const nextLetter=D=>{const used=new Set(D.workouts.map(w=>w.id));for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')if(!used.has(c))return c;return 'G'+D.workouts.length};
+function ageOf(b){if(!b)return null;const d=new Date(b+'T00:00:00'),n=new Date();if(isNaN(d))return null;let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a>=0&&a<120?a:null}
+const meas=()=>(S.profile.meas||[]).slice().sort((a,b)=>b.d-a.d);
+function lastOf(f){return meas().find(m=>m[f]!=null&&m[f]!=='')}
+function chgOf(f,days){const L=meas().filter(m=>m[f]!=null),a=L[0];if(!a)return null;const lim=a.d-days*864e5;const b=L.slice(1).filter(m=>m.d>=lim).pop()||L[1];return b?{v:a[f]-b[f],d:b.d}:null}
+const chgTxt=(c,u)=>c&&Math.abs(c.v)>=0.05?`<em class="${c.v<0?'dn':'upc'}">${c.v>0?'+':''}${esc(fmt(c.v))} ${u} · ${esc(dShort(c.d))}'den beri</em>`:'';
+function wChart(){const L=meas().filter(m=>m.kg!=null).slice(0,16).reverse();if(L.length<2)return'';
+ const W=320,H=110,pt=14,pb=18,v=L.map(m=>m.kg),mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1,xs=i=>8+i*(W-16)/(L.length-1),ys=y=>pt+(1-(y-mn)/r)*(H-pt-pb);
+ return `<svg class="pchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kilo grafiği"><polyline points="${v.map((y,i)=>xs(i).toFixed(1)+','+ys(y).toFixed(1)).join(' ')}" fill="none" stroke="#3d8bff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${v.map((y,i)=>`<circle cx="${xs(i).toFixed(1)}" cy="${ys(y).toFixed(1)}" r="${i===v.length-1?4.5:3}" fill="${i===v.length-1?'#fff':'#3d8bff'}"/>`).join('')}<text x="8" y="${H-3}" fill="#8b93a3" font-size="11">${esc(dShort(L[0].d))}</text><text x="${W-8}" y="${H-3}" fill="#8b93a3" font-size="11" text-anchor="end">${esc(dShort(L[L.length-1].d))}</text></svg>`}
+function vProfile(){const P=S.profile,age=ageOf(P.birth),k=lastOf('kg'),w=lastOf('waist'),u=FB.user,nm=P.name||(S.me&&S.me.name)||'';
+ const M=meas();
+ return `<header class="ptop"><button class="back" data-act="tab" data-v="home" aria-label="Ana sayfa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h1>Profil</h1></header>
+ <div class="phero"><div class="pav">${P.photo?`<img src="${esc(P.photo)}" alt="Profil fotoğrafı">`:esc(nm?initial():'?')}</div>
+  <div class="pphoto"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${P.photo?'Değiştir':'Fotoğraf ekle'}<input type="file" id="pfile" accept="image/*" hidden></label>${P.photo?'<button data-act="pphotodel">Kaldır</button>':''}</div>
+  <h2>${esc(nm||'Adını ekle')}</h2><p>${u?esc(u.email):'Giriş yapılmadı · bilgiler sadece bu telefonda'}</p></div>
+ <div class="pstats"><div><span>Yaş</span><b>${age!=null?age:'–'}</b></div><div><span>Boy</span><b>${P.height?esc(fmt(P.height))+'<small>cm</small>':'–'}</b></div>
+  <div><span>Kilo</span><b>${k?esc(fmt(k.kg))+'<small>kg</small>':'–'}</b>${chgTxt(chgOf('kg',30),'kg')}</div><div><span>Bel</span><b>${w?esc(fmt(w.waist))+'<small>cm</small>':'–'}</b>${chgTxt(chgOf('waist',30),'cm')}</div></div>
+ <div class="pcard2"><h3>Ölçüler<button class="addm" data-act="madd">+ Ölçü ekle</button></h3>
+  ${wChart()}
+  ${M.length?`<div>${M.slice(0,S.mall?200:6).map((m,i)=>{const pv=M[i+1];return `<div class="mrow"><span class="d">${esc(dLong(m.d))}</span><span class="v">${[m.kg!=null?fmt(m.kg)+' kg':'',m.waist!=null?fmt(m.waist)+' cm bel':''].filter(Boolean).map(esc).join(' · ')}</span><button data-act="mdel" data-id="${esc(m.id)}" aria-label="Ölçüyü sil">×</button></div>`}).join('')}</div>${M.length>6&&!S.mall?'<button class="link" data-act="mall">Tümünü göster</button>':''}`:'<p class="mute" style="margin:0;font-size:14px">Henüz ölçü yok. Kilonu ve bel çevreni ekledikçe burada değişimi görürsün.</p>'}
+ </div>
+ <div class="pcard2"><h3>Kişisel bilgiler</h3>
+  <label class="lab">Ad<input data-pf="name" value="${esc(P.name||'')}" placeholder="${esc((S.me&&S.me.name)||'Adın')}" autocomplete="name"></label>
+  <div class="prow3"><label class="lab">Doğum tarihi<input data-pf="birth" type="date" value="${esc(P.birth||'')}" max="${new Date().toISOString().slice(0,10)}"></label>
+  <label class="lab">Boy (cm)<input data-pf="height" inputmode="decimal" value="${esc(fmt(P.height))}" placeholder="180"></label></div>
+ </div>
+ <div class="pcard2"><h3>Hesap</h3>${u?`<p class="mute" style="margin:0;font-size:14px">${esc(u.email)} ile giriş yaptın. Profilin ve kayıtların bu hesapta saklanıyor.</p><button class="btn ghost" data-act="signout" style="margin:0">Çıkış yap</button>`:`<p class="mute" style="margin:0;font-size:14px">Giriş yaparsan profilin ve kayıtların hesabında saklanır.</p><button class="btn red" data-act="account" style="margin:0">Giriş yap</button>`}</div>`+tabs();
+}
+function measSheet(){const t=new Date(),iso=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10),k=lastOf('kg'),w=lastOf('waist');
+ openSheet(`<h3>Ölçü ekle</h3><p class="mute">Sadece birini de girebilirsin.</p>
+ <label class="lab">Tarih<input id="mdate" type="date" value="${iso}" max="${iso}"></label>
+ <div class="prow3"><label class="lab">Kilo (kg)<input id="mkg" inputmode="decimal" placeholder="${k?esc(fmt(k.kg)):'78,5'}"></label><label class="lab">Bel çevresi (cm)<input id="mwaist" inputmode="decimal" placeholder="${w?esc(fmt(w.waist)):'82'}"></label></div>
+ <p id="mmsg" class="amsg err"></p><button class="btn red" data-act="msave">Kaydet</button>`)}
+function photoIn(f){if(!f)return;const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const n=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');
+  x.drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,320,320);URL.revokeObjectURL(url);
+  let d=c.toDataURL('image/jpeg',.82);if(d.length>140000)d=c.toDataURL('image/jpeg',.6);
+  S.profile.photo=d;saveProfile();render()};
+ im.onerror=()=>{URL.revokeObjectURL(url);toast('Bu fotoğraf açılamadı, başka bir tane dene.')};im.src=url}
 function render(){
  if(S.view==='workout'&&!S.active)S.view='home';
  {const t=$('#prt');if(t&&S.view!=='workout')t.className=''}
- app.innerHTML=S.view==='workout'?vWorkout():S.view==='history'?vHistory():S.view==='program'?vProgram():vHome();
+ app.innerHTML=S.view==='workout'?vWorkout():S.view==='history'?vHistory():S.view==='program'?vProgram():S.view==='profile'?vProfile():vHome();
  if(S.view==='workout'){const t=$('.chip.on');if(t)t.scrollIntoView({inline:'nearest',block:'nearest'});tickRest()}
 }
 
@@ -726,6 +791,18 @@ document.addEventListener('click',async ev=>{
  case 'resume2':closeSheet();S.view='workout';render();break;
  case 'go':if(i>=0&&i<S.active.ex.length){S.cur=i;refreshEx();scrollTo({top:0})}break;
  case 'check':check(i);break;
+ case 'profile':S.view='profile';S.mall=false;render();scrollTo(0,0);break;
+ case 'madd':measSheet();break;
+ case 'mall':S.mall=true;render();break;
+ case 'pphotodel':delete S.profile.photo;saveProfile();render();break;
+ case 'mdel':{const id=b.dataset.id;if(b.dataset.armed){S.profile.meas=(S.profile.meas||[]).filter(m=>m.id!==id);saveProfile();render()}else{b.dataset.armed=1;b.textContent='Sil?';b.style.cssText='width:auto;padding:0 10px;font-size:13px;color:var(--danger)'}break}
+ case 'msave':{const dv=$('#mdate').value,kg=num($('#mkg').value),wa=num($('#mwaist').value),m=$('#mmsg');
+  if(kg==null&&wa==null){m.textContent='Kilo ya da bel çevresinden en az birini yaz.';break}
+  if((kg!=null&&(kg<25||kg>350))||(wa!=null&&(wa<40||wa>250))){m.textContent='Değerleri kontrol et.';break}
+  const now=new Date(),d=dv?new Date(dv+'T12:00:00').getTime():now.getTime();
+  const L=S.profile.meas||(S.profile.meas=[]);const same=L.find(x=>sod(x.d)===sod(d));
+  if(same){if(kg!=null)same.kg=kg;if(wa!=null)same.waist=wa}else L.push({id:'m'+Date.now().toString(36),d,...(kg!=null?{kg}:{}),...(wa!=null?{waist:wa}:{})});
+  if(L.length>400)L.splice(0,L.length-400);saveProfile();closeSheet();render();break}
  case 'prall':openSheet(`<h3>Rekorların</h3>${prData().all.slice(0,50).map(prRow).join('')}<button class="btn" data-act="close">Kapat</button>`);break;
  case 'addset':{const e=S.active.ex[S.cur];e.sets.push({kg:'',reps:'',rir:'',done:false});saveActive();refreshEx();break}
  case 'delset':S.active.ex[S.cur].sets.pop();saveActive();refreshEx();break;
@@ -795,7 +872,12 @@ function loadBackup(txt){const m=$('#bmsg');let d;try{d=JSON.parse(txt)}catch(e)
  if(!S.act&&S.programs[0])S.act=S.programs[0].id;if(inP.length)savePrograms();
  for(const s of d.sessions)if(s&&s.kind==='session'&&s.id&&/^[\w.~:@+-]+$/.test(s.id)&&Array.isArray(s.ex)&&!have.has(s.id)){writeSession(clean(s));n++}
 m.textContent=n+' antrenman geri yüklendi.'}
-app.addEventListener('change',ev=>{if(ev.target.id==='bfile'&&ev.target.files[0]){ev.target.files[0].text().then(loadBackup)}});
+app.addEventListener('change',ev=>{const t=ev.target;if(t.id==='bfile'&&t.files[0]){t.files[0].text().then(loadBackup);return}
+ if(t.id==='pfile'){photoIn(t.files[0]);return}
+ if(t.dataset.pf){const f=t.dataset.pf;let v=t.value.trim();
+  if(f==='height'){v=num(v);if(v!=null&&(v<100||v>250)){toast('Boyu cm olarak yaz, ör. 180');return}}
+  if(f==='name')v=v.slice(0,60);
+  if(v===''||v==null)delete S.profile[f];else S.profile[f]=v;saveProfile();render()}});
 if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let done=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;saveActive();location.reload()}});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}
