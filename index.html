@@ -429,12 +429,11 @@ function vProgram(){
  ${ed}
  <div class="sec"><h2>Dinlenme sayacı</h2>
  <div class="opt"><div><b>Sayaç</b><span>Set işaretlenince geri sayım başlar</span></div><button class="sw ${S.cfg.restOn?'on':''}" data-act="rcfg" data-k="restOn" aria-label="Dinlenme sayacı">${S.cfg.restOn?'Açık':'Kapalı'}</button></div>
- <div class="opt"><div><b>Ses</b><span>Süre dolunca kısa bir sinyal</span></div><button class="sw ${S.cfg.sound?'on':''}" data-act="rcfg" data-k="sound" aria-label="Ses">${S.cfg.sound?'Açık':'Kapalı'}</button></div>
  <div class="opt col"><div><b>Hareketler arası</b><span>Bir hareketin son seti bitince sonraki harekete geçiş süresi</span></div><div class="chips">${[60,90,120,150,180].map(v=>`<button class="${S.cfg.exRest===v?'on':''}" data-act="rcfg" data-k="exRest" data-v="${v}">${mmss(v)}</button>`).join('')}</div></div>
  <details class="rinfo"><summary>Otomatik süreler neye göre?</summary><p>Ağır compound hareketler (squat, bench, deadlift gibi, 5 ve altı tekrar): 3:00. Orta tekrarlı compound (6–8 tekrar): 2:30, daha yüksek tekrar: 2:00. İzolasyon hareketleri (curl, raise, extension, fly gibi): 1:30, 15 ve üstü tekrarda 1:00. Bu değerler set arası dinlenmeyle ilgili araştırmalardaki önerilere göre seçildi. Hareketler arası için net bir araştırma yok, ekipman hazırlığı için 2:00 varsayılan.</p></details>
  <div class="opt"><div><b>Kilit ekranında göster</b><span>iPhone Kestirmeler ile Saat uygulamasında zamanlayıcı başlatır (kurulum gerekir)</span></div><button class="sw ${S.cfg.shortcut?'on':''}" data-act="rcfg" data-k="shortcut" aria-label="Kestirme">${S.cfg.shortcut?'Açık':'Kapalı'}</button></div>
  </div>
- <p class="note">Sürüm 8 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
+ <p class="note">Sürüm 9 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
  <div class="sec"><h2>Yedek</h2><p class="mute" style="font-size:14px">${S.me?'Kayıtların hesabında saklanıyor. İstersen ayrıca bir kopyasını indirebilirsin.':"Kayıtlar sadece bu telefonda duruyor. Ana ekrandaki ikonu silersen veriler de silinir, o yüzden ara sıra yedek indir ya da giriş yap."}</p>
  <button class="btn" data-act="bsave">Yedeği indir</button>
  <button class="btn" data-act="bcopy">Yedeği metin olarak kopyala</button>
@@ -491,7 +490,7 @@ function sessSheet(id,saved){
 }
 
 /* ---------- dinlenme ---------- */
-S.cfg=Object.assign({restOn:true,exRest:120,sound:true,shortcut:false,scName:'Dinlenme'},LS.get('cfg',{}));
+S.cfg=Object.assign({restOn:true,exRest:120,shortcut:false,scName:'Dinlenme'},LS.get('cfg',{}));
 const saveCfg=()=>LS.set('cfg',S.cfg);
 // Kaynaklara göre: ağır compound 3 dk, orta compound 2-2,5 dk, izolasyon 60-90 sn
 const ISO=/(curl|raise|fly|flye|extension|pushdown|push-down|crunch|calf|face ?pull|kickback|shrug|tricep|lateral|pec ?deck|peckdeck|abduct|adduct|reverse fly)/i;
@@ -503,11 +502,7 @@ function autoRest(name,reps){const top=+((String(reps||'').match(/(\d+)\s*$/)||[
 function parseRest(v){v=String(v||'').trim().replace(',','.');if(!v)return 0;const m=v.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];const n=parseFloat(v);if(!isFinite(n)||n<=0)return 0;return n<=10?Math.round(n*60):Math.round(n)}
 const restFor=e=>parseRest(e.t&&e.t.rest)||autoRest(e.name,e.t&&e.t.reps);
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-let actx=null;
-function unlockAudio(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A()}if(actx&&actx.state==='suspended')actx.resume();if(navigator.audioSession)navigator.audioSession.type='transient'}catch(e){}}
-document.addEventListener('pointerdown',unlockAudio,{passive:true});
-function beep(){if(!S.cfg.sound)return;try{unlockAudio();if(!actx)return;const t=actx.currentTime;[0,.22,.44].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i===2?1175:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
-function startRest(sec,kind,next){if(!S.cfg.restOn||!S.active)return;S.active.rest={end:Date.now()+sec*1000,dur:sec,kind,next:next||'',beeped:false};saveActive();tickRest();
+function startRest(sec,kind,next){if(!S.cfg.restOn||!S.active)return;S.active.rest={end:Date.now()+sec*1000,dur:sec,kind,next:next||''};saveActive();tickRest();
  if(S.cfg.shortcut&&S.cfg.scName){try{location.href='shortcuts://run-shortcut?name='+encodeURIComponent(S.cfg.scName)+'&input=text&text='+sec}catch(e){}}}
 function stopRest(){if(S.active){S.active.rest=null;saveActive()}tickRest()}
 
@@ -548,7 +543,6 @@ async function saveWorkout(){
 function tickRest(){const r=$('#rest'),R=S.active&&S.active.rest;if(!r)return;
  if(!R||Date.now()-R.end>90000){r.hidden=true;return}
  const left=(R.end-Date.now())/1000,done=left<=0;
- if(done&&!R.beeped){R.beeped=true;saveActive();if(Date.now()-R.end<5000&&document.visibilityState==='visible')beep()}
  r.hidden=false;r.className='rest'+(done?' done':'');
  const lab=done?(R.kind==='ex'?'Sonraki harekete geç':'Sıradaki sete başla'):(R.kind==='ex'?'Sonraki: '+R.next:'Set arası dinlenme');
  if(!r.firstChild){r.innerHTML='<div class="rbar"></div><div class="rtxt"><small></small><b></b></div><button data-act="rminus" aria-label="15 saniye azalt">−15</button><button data-act="rplus" aria-label="15 saniye ekle">+15</button><button class="rskip" data-act="rskip">Atla</button>'}
@@ -571,7 +565,7 @@ document.addEventListener('click',async ev=>{
  case 'addset':{const e=S.active.ex[S.cur];e.sets.push({kg:'',reps:'',rir:'',done:false});saveActive();refreshEx();break}
  case 'delset':S.active.ex[S.cur].sets.pop();saveActive();refreshEx();break;
  case 'rskip':{const R=S.active&&S.active.rest;stopRest();if(R&&R.kind==='ex'){const nx=S.active.ex.findIndex(x=>!x.sets.every(y=>y.done));if(nx>=0&&nx!==S.cur){S.cur=nx;refreshEx();scrollTo({top:0})}}break}
- case 'rminus':case 'rplus':{const R=S.active&&S.active.rest;if(!R)break;const d=act==='rplus'?15:-15;R.end+=d*1000;R.dur=Math.max(15,R.dur+d);if(R.end>Date.now())R.beeped=false;saveActive();tickRest();break}
+ case 'rminus':case 'rplus':{const R=S.active&&S.active.rest;if(!R)break;const d=act==='rplus'?15:-15;R.end+=d*1000;R.dur=Math.max(15,R.dur+d);saveActive();tickRest();break}
  case 'rcfg':{const k=b.dataset.k;if(k==='exRest')S.cfg.exRest=+b.dataset.v;else S.cfg[k]=!S.cfg[k];saveCfg();if(k==='restOn'&&!S.cfg.restOn&&S.active){S.active.rest=null;saveActive()}render();break}
  case 'exhist':histSheet(S.active.ex[S.cur].name,false);break;
  case 'exchart':histSheet(S.active.ex[S.cur].name,true);break;
