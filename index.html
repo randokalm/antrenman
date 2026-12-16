@@ -307,6 +307,9 @@ nav.tabs svg{width:21px;height:21px}
 .pstats em{font-style:normal;font-size:12px;font-weight:600}.dn,.upc{color:var(--acc2)}
 .bk{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:8px}.bk .link{cursor:pointer;font-size:14px}.bk+.msg:empty{display:none}
 .ver{text-align:center;font-size:12px;color:#5f6878;margin:18px 0 0}
+.mnav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:18px;padding:6px;margin:4px 0 10px}
+.mnav b{font:600 17px "Inter Tight",sans-serif}.mnav button{width:44px;height:44px;border-radius:14px;background:var(--card2);font-size:24px;line-height:1;color:var(--ink)}.mnav button:disabled{opacity:.3}
+.mst{margin-bottom:14px}.mcap{margin:-6px 2px 14px;font-size:12px;color:var(--mute)}.mst div{display:grid;align-content:start}.mst em{font-style:normal;font-size:12px;font-weight:600;margin-top:2px}
 .btn.out{background:rgba(255,90,95,.14);color:#ff6b70;border:1px solid rgba(255,90,95,.45)}
 .pcard2{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;display:grid;gap:12px}
 .pcard2 h3{font-size:17px;display:flex;justify-content:space-between;align-items:center}
@@ -549,16 +552,20 @@ function vHome(){
  ${lastCard()}${S.me?'':backupNote()}`+tabs();
 }
 
+const mKey=ms=>{const d=new Date(ms);return d.getFullYear()*12+d.getMonth()};
+const mName=k=>new Date(Math.floor(k/12),k%12,1).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
 function vHistory(){
- const L=allSessions();let m='',out='';
- for(const s of L){const mm=new Date(s.start).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});if(mm!==m){m=mm;out+=`<h3 class="month">${esc(mm)}</h3>`}
-  const dur=s.end?Math.round((s.end-s.start)/60000):0;
-  const np=(prData().per[s.id]||[]).length;out+=`<button class="sess" data-act="sess" data-id="${esc(s.id)}"><b>${esc(s.name)}${np?`<span class="prb">★ ${np} rekor</span>`:''}</b><span class="r">${esc(dLong(s.start))}</span><span class="m">${nsets(s)} set · ${Math.round(vol(s)).toLocaleString('tr-TR')} kg hacim${dur?' · '+dur+' dk':''}</span></button>`}
- const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const M=L.filter(s=>s.start>=m0.getTime());
- const stat=L.length?`<h3 class="sub" style="margin-top:4px">Bu ay</h3><div class="stats"><div><b>${M.length}</b><span>antrenman</span></div><div><b>${M.reduce((t,s)=>t+nsets(s),0)}</b><span>set</span></div><div><b>${(M.reduce((t,s)=>t+vol(s),0)/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})} ton</b><span>toplam hacim</span></div></div>`:'';
- return `<header class="hero"><div><p class="date">Toplam ${L.length} antrenman</p><h1>Geçmiş</h1></div>${avatar()}</header>${stat}${out||'<div class="empty">Henüz kayıtlı antrenman yok. Bir günü bitirdiğinde burada görünecek.</div>'}`+tabs();
+ const L=allSessions(),now=mKey(Date.now()),first=L.length?mKey(L[L.length-1].start):now;
+ if(S.hm==null||S.hm>now)S.hm=now;if(S.hm<first)S.hm=first;const k=S.hm;
+ const M=L.filter(s=>mKey(s.start)===k),P=L.filter(s=>mKey(s.start)===k-1),PRm=prData().all.filter(r=>mKey(r.t)===k).length;
+ const out=M.map(s=>{const dur=s.end?Math.round((s.end-s.start)/60000):0,np=(prData().per[s.id]||[]).length;
+  return `<button class="sess" data-act="sess" data-id="${esc(s.id)}"><b>${esc(s.name)}${np?`<span class="prb">★ ${np} rekor</span>`:''}</b><span class="r">${esc(dLong(s.start))}</span><span class="m">${nsets(s)} set · ${Math.round(vol(s)).toLocaleString('tr-TR')} kg hacim${dur?' · '+dur+' dk':''}</span></button>`}).join('');
+ const vt=x=>(x.reduce((t,s)=>t+vol(s),0)/1000),cmp=P.length&&k<now,df=(a,b,u)=>cmp?(a>b?`<em class="dn">+${u(a-b)}</em>`:a<b?`<em class="dn">−${u(b-a)}</em>`:''):'';
+ const ton=v=>v.toLocaleString('tr-TR',{maximumFractionDigits:1});
+ const nav=L.length?`<div class="mnav"><button data-act="hm" data-d="-1" aria-label="Önceki ay" ${k<=first?'disabled':''}>‹</button><b>${esc(mName(k)[0].toLocaleUpperCase('tr-TR')+mName(k).slice(1))}</b><button data-act="hm" data-d="1" aria-label="Sonraki ay" ${k>=now?'disabled':''}>›</button></div>
+ <div class="stats mst"><div><b>${M.length}</b><span>antrenman</span>${df(M.length,P.length,x=>x)}</div><div><b>${M.reduce((t,s)=>t+nsets(s),0)}</b><span>set</span>${df(M.reduce((t,s)=>t+nsets(s),0),P.reduce((t,s)=>t+nsets(s),0),x=>x)}</div><div><b>${ton(vt(M))} t</b><span>hacim${PRm?` · <span style="color:var(--gold)">★ ${PRm}</span>`:''}</span>${df(vt(M),vt(P),x=>ton(x)+' t')}</div></div>${cmp?`<p class="mcap">Mavi sayılar ${esc(mName(k-1).split(' ')[0])} ayına göre fark</p>`:''}`:'';
+ return `<header class="hero"><div><p class="date">Toplam ${L.length} antrenman</p><h1>Geçmiş</h1></div>${avatar()}</header>${nav}${out||(L.length?'<div class="empty">Bu ayda kayıtlı antrenman yok.</div>':'<div class="empty">Henüz kayıtlı antrenman yok. Bir günü bitirdiğinde burada görünecek.</div>')}`+tabs();
 }
-
 function phFor(e,i,prev){const p=prev&&(prev.sets[i]||prev.sets[prev.sets.length-1]);const pe=progEx(e.name);
  const r={kg:p&&p.kg!=null?fmt(p.kg):(e.t.kg||(pe&&pe.kg)||''),reps:e.t.reps||(p&&p.reps!=null?String(p.reps):''),rir:e.t.rir||(p&&p.rir!=null?fmt(p.rir):'')};
  // Bu antrenmanda üstteki setlere girilen en son değer öneri olur
@@ -658,7 +665,7 @@ function vProfile(){const P=S.profile,age=ageOf(P.birth),k=lastOf('kg'),w=lastOf
  </div>
  <div class="pcard2"><h3>Hesap</h3>${u?`<p class="mute" style="margin:0;font-size:14px">${esc(u.email)} ile giriş yaptın. Profilin ve kayıtların bu hesapta saklanıyor.</p><button class="btn out" data-act="signout" style="margin:0">Çıkış yap</button>`:`<p class="mute" style="margin:0;font-size:14px">Giriş yaparsan profilin ve kayıtların hesabında saklanır.</p><button class="btn red" data-act="account" style="margin:0">Giriş yap</button>`}
   <div class="bk"><button class="link" data-act="bsave">Yedeği indir</button><label class="link">Yedekten geri yükle<input type="file" id="bfile" accept=".json,application/json" hidden></label></div><p class="msg" id="bmsg" style="margin:0"></p></div>
- <p class="ver">Sürüm 12.2</p>`+tabs();
+ <p class="ver">Sürüm 12.3</p>`+tabs();
 }
 function measSheet(){const t=new Date(),iso=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10),k=lastOf('kg'),w=lastOf('waist');
  openSheet(`<h3>Ölçü ekle</h3><p class="mute">Sadece birini de girebilirsin.</p>
@@ -789,6 +796,7 @@ document.addEventListener('click',async ev=>{
  case 'resume2':closeSheet();S.view='workout';render();break;
  case 'go':if(i>=0&&i<S.active.ex.length){S.cur=i;refreshEx();scrollTo({top:0})}break;
  case 'check':check(i);break;
+ case 'hm':S.hm=(S.hm||0)+(+b.dataset.d);render();break;
  case 'profile':S.view='profile';S.mall=false;render();scrollTo(0,0);break;
  case 'madd':measSheet();break;
  case 'mall':S.mall=true;render();break;
