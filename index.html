@@ -182,6 +182,97 @@ nav.tabs svg{width:23px;height:23px}
 .who{display:flex;align-items:center;gap:12px;margin:10px 0}.who p{margin:0;font-size:14px}
 .ok{font-size:14px;color:var(--up)}
 </style>
+<style>
+/* v10 · kartlı tasarım */
+:root{--accd:#1d5bd6;--accbg2:#1c2a40;--okbg:#12261f}
+#app{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.btn.red,.finish,.seg button.on,.sw.on,.days button.on,.rest .rskip{background:var(--accd);border-color:var(--accd);color:#fff}
+.hero{padding:22px 0 16px}.hero h1{font-size:28px}
+.av{width:44px;height:44px;background:var(--card);border:2px solid var(--acc);color:var(--ink)}
+.nextc{display:grid;gap:14px;background:var(--accd);color:#fff;border-radius:24px;padding:20px;margin-bottom:14px}
+.nextc .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.nextc small{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.88}
+.nextc h2{font:800 30px/1.1 "Inter Tight",sans-serif;margin:4px 0 2px}
+.nextc .m{font-size:14px;opacity:.92}
+.nextc .go{min-height:50px;border-radius:14px;background:#fff;color:#0b0d12;font-weight:700;font-size:16px}
+.ring{flex:none}.ring text{font:700 14px Inter,sans-serif}
+.wk{border:0;border-radius:20px;padding:14px 10px}
+.wd b{width:34px;height:34px;background:var(--card2);color:var(--mute)}
+.wd.on b{background:var(--accd);color:#fff}
+.wd.today b{border:2px solid var(--acc);background:none;color:var(--ink)}
+.wd.today.on b{background:var(--accd)}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.tiles>div{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:4px;align-content:start}
+.tiles span{font-size:12px;color:var(--mute)}.tiles b{font:700 24px/1.15 "Inter Tight",sans-serif}
+.tiles svg{width:100%;height:34px;margin-top:4px}
+.days2{display:grid;gap:8px}
+.drow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:12px 14px;min-height:64px}
+.drow .lt{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card2);color:var(--mute);display:grid;place-items:center;font:700 16px "Inter Tight",sans-serif}
+.drow.next .lt{background:var(--accd);color:#fff}
+.drow .tx{flex:1;display:grid}.drow .tx b{font:600 16px/1.25 "Inter Tight",sans-serif}.drow .tx span{font-size:13px;color:var(--mute)}
+.drow .tag{font-size:12px;font-weight:600;color:var(--acc2);background:var(--accbg2);border-radius:99px;padding:4px 10px}
+svg.chev{flex:none;width:18px;height:18px;color:var(--mute)}
+.lastc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:14px 16px;margin-top:14px}
+.lastc .ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--accbg2);color:var(--acc2);display:grid;place-items:center}.lastc .ic svg{width:22px;height:22px}
+.lastc .tx{flex:1;display:grid;color:var(--ink)}.lastc b{font-weight:600}.lastc .tx>span{font-size:13px;color:var(--mute)}
+.resume{background:var(--accd);box-shadow:none;border-radius:18px}
+.sess,.empty,.pcard,.stats div,.banner,.tpl,.newp,.pex{border-radius:18px}
+nav.tabs{left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:7px;gap:4px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+nav.tabs button{max-width:none;min-height:46px;border-radius:16px;flex-direction:row;gap:7px;font-size:14px;font-weight:600}
+nav.tabs button span{display:none}
+nav.tabs button.on{background:var(--accbg2);color:var(--acc2)}nav.tabs button.on span{display:inline}
+nav.tabs svg{width:21px;height:21px}
+.save{bottom:calc(84px + env(safe-area-inset-bottom))}
+/* antrenman ekranı */
+.wtop{gap:12px;border-bottom:0;padding:12px 16px}
+.wtop .back{flex:none;width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.wtop .back svg{width:20px;height:20px}
+.wtop .tt{flex:1;display:grid;min-width:0}.wtop h2{font-size:20px}.wtop .tm{font-size:13px}
+.finish{border-radius:14px;min-height:44px}
+.chips2{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none;scroll-snap-type:x proximity}
+.chips2::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;min-height:44px;max-width:200px;border-radius:14px;background:var(--card);border:1.5px solid transparent;padding:0 12px;font-size:13px;color:#c4cbd7}
+.chip b{flex:none;font:700 13px Inter,sans-serif;color:var(--mute)}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip em{flex:none;font-style:normal;font-size:12px;color:var(--mute);background:var(--card2);border-radius:8px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.chip.on{border-color:var(--acc);background:var(--accbg2);color:var(--ink)}.chip.on b{color:var(--acc2)}
+.chip.ok em{background:var(--up);color:#0b0d12;font-weight:700}
+.chip.part em{color:var(--acc2)}
+.chip.add{justify-content:center;width:44px;padding:0;font-size:24px;font-weight:300;color:var(--mute);border:1.5px dashed #343c4a;background:none}
+.excard{background:var(--card);border-radius:24px;padding:18px 16px;display:grid;gap:12px}
+.exh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.exh small{font-size:12px;font-weight:600;color:var(--acc2);letter-spacing:.03em}
+.exn{font:700 23px/1.15 "Inter Tight",sans-serif;margin:3px 0 2px}
+.exh .tg{font-size:13px;color:var(--mute)}
+.exh .ib{display:flex;gap:6px;flex:none}
+.exh .ib button{width:44px;height:44px;border-radius:14px;background:var(--card2);display:grid;place-items:center;color:var(--ink)}.exh .ib svg{width:20px;height:20px}
+.prev{margin:0;background:var(--accbg2);border-radius:14px;color:#a9c8ff;font-size:13px}.prev b{color:var(--ink);font-weight:600}
+.hint{margin:0}
+.shead{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) 44px;gap:8px;padding:0 8px 0 14px;font-size:11px;font-weight:600;color:var(--mute);text-align:center}
+.shead span:first-child{text-align:left}
+.srow{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) 44px;gap:8px;align-items:center;background:var(--card2);border:1.5px solid transparent;border-radius:16px;padding:7px 7px 7px 14px;margin-top:8px}
+.srow .sn{font:700 16px Inter,sans-serif;color:var(--mute)}
+.srow input{height:44px;border:0;border-radius:10px;background:var(--bg);text-align:center;padding:0 4px;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.srow input::placeholder{color:#6b7587}.srow input:focus{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.srow input.err{box-shadow:inset 0 0 0 1.5px var(--danger)}
+.srow.cur{border-color:var(--acc)}.srow.cur .sn{color:var(--ink)}
+.srow.done{background:var(--okbg)}.srow.done .sn{color:var(--up)}.srow.done input{background:transparent}
+.srow .ck{width:44px;height:44px;border-radius:12px;border:1.5px solid #3a4252;background:none}
+.srow.cur .ck{border-color:var(--acc)}
+.srow.done .ck{border:0;background:var(--up) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0d12' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat}
+.setbtns{margin-top:4px}
+.setbtns .btn{min-height:46px;border-radius:14px;background:none;border:1.5px dashed #2f3746;color:var(--mute);font-size:14px}
+.setbtns .btn.small{border-style:solid;border-color:transparent;background:var(--card2)}
+.best{margin:0;font-size:13px}
+.exnote{margin-top:14px}.exnote textarea{border-radius:14px;background:var(--card);border-color:transparent}
+.nav2 .btn{border-radius:14px;background:var(--card)}
+.rest{border-radius:22px;background:var(--card);padding:10px 12px;gap:10px}
+.rest .rr{flex:none;width:48px;height:48px}.rest .rr circle{fill:none;stroke-width:5}.rest .rr .bg{stroke:var(--line)}.rest .rr .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dasharray .5s linear}
+.rest.done .rr .fg{stroke:var(--up)}
+.rtxt b{font-size:24px}
+.rest button{height:44px;min-width:44px;border-radius:14px;background:var(--card2)}
+.wpad2{height:96px}
+</style>
 <div id="sheet" hidden></div>
 
 <script>
@@ -342,7 +433,7 @@ const I={
  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg>',
  ck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ckh"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>'
 };
-const tabs=()=>`<nav class="tabs">${[['home','Antrenman',I.dumb],['history','Geçmiş',I.hist],['program','Program',I.list]].map(([v,l,i])=>`<button data-act="tab" data-v="${v}" class="${S.view===v?'on':''}">${i}${l}</button>`).join('')}</nav>`;
+const tabs=()=>`<nav class="tabs">${[['home','Antrenman',I.dumb],['history','Geçmiş',I.hist],['program','Program',I.list]].map(([v,l,i])=>`<button data-act="tab" data-v="${v}" class="${S.view===v?'on':''}" aria-label="${l}">${i}<span>${l}</span></button>`).join('')}</nav>`;
 
 /* ---------- views ---------- */
 function backupNote(){const n=allSessions().length,b=LS.get('backupAt',0);if(n<4)return'';const d=Math.round((Date.now()-b)/864e5);if(b&&d<14)return'';
@@ -352,16 +443,27 @@ const avatar=()=>`<button class="av" data-act="account" aria-label="Hesap">${S.m
 function weekStrip(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));const L=allSessions(),t=sod(Date.now());
  return `<div class="wk">${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map((n,i)=>{const s=d.getTime()+i*864e5,e=s+864e5,x=L.find(v=>v.start>=s&&v.start<e);return `<div class="wd ${x?'on':''} ${s===t?'today':''}"><span>${n}</span><b>${x?esc(x.workout):new Date(s).getDate()}</b></div>`}).join('')}</div>`}
 function lastCard(){const s=allSessions()[0];if(!s)return'';const dur=s.end?Math.round((s.end-s.start)/60000):0;
- return `<h3 class="sub">Son antrenman</h3><button class="sess" data-act="sess" data-id="${esc(s.id)}"><b>${esc(s.name)}</b><span class="r">${esc(ago(s.start))}</span><span class="m">${nsets(s)} set · ${Math.round(vol(s)).toLocaleString('tr-TR')} kg hacim${dur?' · '+dur+' dk':''}</span></button>`}
+ return `<button class="lastc" data-act="sess" data-id="${esc(s.id)}"><span class="ic">${I.hist}</span><span class="tx"><b>Son antrenman: ${esc(s.name)}</b><span>${esc(ago(s.start))[0].toUpperCase()+esc(ago(s.start)).slice(1)}${dur?' · '+dur+' dk':''} · ${nsets(s)} set</span></span>${CHEV}</button>`}
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function ring(n,t){const c=144.5,f=t?Math.min(1,n/t):0;return `<svg class="ring" width="58" height="58" viewBox="0 0 56 56" role="img" aria-label="Bu hafta ${n}${t?' / '+t:''} antrenman"><circle cx="28" cy="28" r="23" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="6"/>${f?`<circle cx="28" cy="28" r="23" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(f*c).toFixed(1)} ${c}" transform="rotate(-90 28 28)"/>`:''}<text x="28" y="33" text-anchor="middle" fill="#fff">${n}${t?'/'+t:''}</text></svg>`}
+function weekVols(n){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));const L=allSessions(),o=[];
+ for(let k=n-1;k>=0;k--){const s0=d.getTime()-k*7*864e5,e0=s0+7*864e5;o.push(L.filter(x=>x.start>=s0&&x.start<e0).reduce((t,x)=>t+vol(x),0))}return o}
+function spark(v){const m=Math.max(...v);if(!m)return '<svg viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="30" x2="140" y2="30" stroke="#252b37" stroke-width="2"/></svg>';
+ return `<svg viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true"><polyline points="${v.map((x,i)=>`${(i*140/(v.length-1)).toFixed(1)},${(30-x/m*26).toFixed(1)}`).join(' ')}" fill="none" stroke="#3d8bff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
 function vHome(){
- const P=cur(),W=P?P.workouts:[],last=lastByWorkout(),nx=nextWorkout(),a=S.active,fn=firstName();
+ const P=cur(),W=P?P.workouts:[],last=lastByWorkout(),nx=nextWorkout(),a=S.active,fn=firstName(),wc=weekCount();
+ const ni=W.findIndex(w=>w.id===nx),nw=W[ni];
+ const wv=weekVols(8),thisW=wv[wv.length-1];
+ const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const M=allSessions().filter(s=>s.start>=m0.getTime());
+ const hero=a?`<div class="nextc"><div class="r1"><div><small>DEVAM EDİYOR</small><h2>${esc(a.name)}</h2><span class="m"><span class="rc">${clock((Date.now()-a.start)/1000)}</span> geçti</span></div>${ring(wc,W.length)}</div><button class="go" data-act="resume">Antrenmana dön</button></div>`
+  :nw?`<div class="nextc"><div class="r1"><div><small>SIRADAKİ ANTRENMAN</small><h2>${esc(nw.name)}</h2><span class="m">${nw.ex.length} egzersiz · ${last[nw.id]?'son: '+esc(ago(last[nw.id])):'henüz yapılmadı'}</span></div>${ring(wc,W.length)}</div><button class="go" data-act="start" data-w="${ni}">Antrenmana başla</button></div>`:'';
  return `<header class="hero"><div><p class="date">${esc(today())}</p><h1>${fn?'Merhaba, '+esc(fn):'Bugün ne çalışıyoruz?'}</h1></div>${avatar()}</header>
  ${!S.me&&allSessions().length?'<button class="banner" data-act="account"><b>Kayıtların sadece bu telefonda</b><span>Giriş yap, hesabında saklansın ›</span></button>':''}
- ${a?`<button class="resume" data-act="resume"><span><b>${esc(a.name)}</b> devam ediyor</span><span><span class="rc">${clock((Date.now()-a.start)/1000)}</span> · Devam ›</span></button>`:''}
- <div class="wkhead"><h3 class="sub">Bu hafta</h3><span class="mute">${weekCount()}${W.length?' / '+W.length:''} antrenman</span></div>${weekStrip()}
+ ${hero}${weekStrip()}
+ ${allSessions().length?`<div class="tiles"><div><span>Bu hafta hacim</span><b>${(thisW/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})} t</b>${spark(wv)}</div><div><span>Bu ay antrenman</span><b>${M.length}</b><span>${M.reduce((t,s)=>t+nsets(s),0)} set · ${(M.reduce((t,s)=>t+vol(s),0)/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})} t</span></div></div>`:''}
  ${P?`<div class="wkhead"><h3 class="sub">${esc(P.name)}</h3>${S.programs.length>1?'<button class="link" data-act="switch">Programı değiştir</button>':''}</div>`:`<div class="emptyp"><b>Henüz bir programın yok</b><p>Hazır bir programı kopyalayabilir ya da kendi programını sıfırdan oluşturabilirsin.</p><button class="btn red" data-act="padd2">+ Program ekle</button></div>`}
  ${P&&!W.length?'<div class="empty">Bu programda gün yok. Program sekmesinden gün ekle.</div>':''}
- <div class="cards">${W.map((w,i)=>`<button class="wcard ${w.id===nx?'next':''}" data-act="start" data-w="${i}"><span class="lt">${esc(w.id)}</span>${w.id===nx?'<span class="tag">Sıradaki</span>':''}<span class="wn">${esc(w.name)}</span><span class="wm">${w.ex.length} egzersiz · ${last[w.id]?esc(ago(last[w.id])):'henüz yok'}</span></button>`).join('')}</div>
+ <div class="days2">${W.map((w,i)=>`<button class="drow ${w.id===nx?'next':''}" data-act="start" data-w="${i}"><span class="lt">${esc(w.id)}</span><span class="tx"><b>${esc(w.name)}</b><span>${w.ex.length} egzersiz · ${last[w.id]?esc(ago(last[w.id])):'henüz yok'}</span></span>${w.id===nx?'<span class="tag">Sıradaki</span>':CHEV}</button>`).join('')}</div>
  ${lastCard()}${S.me?'':backupNote()}`+tabs();
 }
 
@@ -387,23 +489,25 @@ function exBody(){
  const rg=/^(\d+)\s*-\s*(\d+)$/.exec(e.t.reps||''),hi=rg?+rg[2]:(/^\d+$/.test(e.t.reps||'')?+e.t.reps:0);
  const hint=prev&&hi&&prev.sets.length&&prev.sets.every(s=>(s.reps||0)>=hi)?`<p class="hint">Geçen sefer tüm setlerde ${hi} tekrara ulaştın, kiloyu artırabilirsin.</p>`:'';
  const today=Math.max(0,...e.sets.filter(s=>s.done).map(s=>e1(num(s.kg),num(s.reps)))),pb=prev?Math.max(0,...prev.sets.map(s=>e1(s.kg,s.reps))):0;
- return `<h2 class="exn">${esc(e.name)}</h2>
- <div class="two"><button class="obtn" data-act="exhist">${I.hist}Tarih</button><button class="obtn" data-act="exchart">${I.chart}Grafik</button></div>
+ const ci=e.sets.findIndex(s=>!s.done);
+ const tg=[e.sets.length+' set',e.t.reps?e.t.reps+' tekrar':'',e.t.rir!=null&&e.t.rir!==''?'RIR '+e.t.rir:''].filter(Boolean).join(' · ');
+ return `<div class="excard"><div class="exh"><div><small>EGZERSİZ ${S.cur+1} / ${a.ex.length}</small><h2 class="exn">${esc(e.name)}</h2><span class="tg">${esc(tg)}</span></div><div class="ib"><button data-act="exhist" aria-label="Tarih">${I.hist}</button><button data-act="exchart" aria-label="Grafik">${I.chart}</button></div></div>
  <p class="prev">${prev?`Geçen sefer · ${esc(dShort(prev.date))}: <b>${prev.sets.map(s=>`${esc(fmt(s.kg)||'–')}×${esc(s.reps??'–')}${s.rir!=null?' @'+esc(fmt(s.rir)):''}`).join('  ·  ')}</b>`:'Bu egzersiz için önceki kayıt yok.'}</p>${hint}
- <div class="grid ghead"><span>SET</span><span>KG</span><span>TEKRAR</span><span>RIR</span>${I.ck}</div>
- ${e.sets.map((s,i)=>{const p=phFor(e,i,prev);return `<div class="grid grow ${s.done?'done':''}"><span class="sn">${i+1}</span><input data-i="${i}" data-f="kg" inputmode="decimal" autocomplete="off" aria-label="Set ${i+1} kilo" value="${esc(s.kg)}" placeholder="${esc(p.kg)}"><input data-i="${i}" data-f="reps" inputmode="numeric" autocomplete="off" aria-label="Set ${i+1} tekrar" value="${esc(s.reps)}" placeholder="${esc(p.reps)}"><input data-i="${i}" data-f="rir" inputmode="decimal" autocomplete="off" aria-label="Set ${i+1} RIR" value="${esc(s.rir)}" placeholder="${esc(p.rir)}"><button class="ck" data-act="check" data-i="${i}" aria-label="Set ${i+1} tamam"></button></div>`}).join('')}
- <div class="setbtns"><button class="btn" data-act="addset">+ Set Ekle</button><button class="btn small" data-act="delset" ${e.sets.length?'':'disabled'}>Son seti sil</button></div>
- ${today?`<p class="best">Bugünkü en iyi set: tahmini 1RM ${fmt(today)} kg${pb?` (geçen sefer ${fmt(pb)} kg${today>pb?', <span style="color:var(--up)">yükseldi</span>':''})`:''}</p>`:''}
+ <div><div class="shead"><span>SET</span><span>KG</span><span>TEKRAR</span><span>RIR</span><span></span></div>
+ ${e.sets.map((s,i)=>{const p=phFor(e,i,prev);return `<div class="srow ${s.done?'done':''} ${i===ci?'cur':''}"><span class="sn">${i+1}</span><input data-i="${i}" data-f="kg" inputmode="decimal" autocomplete="off" aria-label="Set ${i+1} kilo" value="${esc(s.kg)}" placeholder="${esc(p.kg)}"><input data-i="${i}" data-f="reps" inputmode="numeric" autocomplete="off" aria-label="Set ${i+1} tekrar" value="${esc(s.reps)}" placeholder="${esc(p.reps)}"><input data-i="${i}" data-f="rir" inputmode="decimal" autocomplete="off" aria-label="Set ${i+1} RIR" value="${esc(s.rir)}" placeholder="${esc(p.rir)}"><button class="ck" data-act="check" data-i="${i}" aria-label="Set ${i+1} tamam"></button></div>`}).join('')}</div>
+ <div class="setbtns"><button class="btn" data-act="addset">+ Set ekle</button><button class="btn small" data-act="delset" ${e.sets.length?'':'disabled'}>Son seti sil</button></div>
+ ${today?`<p class="best">Bugünkü en iyi set: tahmini 1RM ${fmt(today)} kg${pb?` (geçen sefer ${fmt(pb)} kg${today>pb?', <span style="color:var(--up)">yükseldi</span>':''})`:''}</p>`:''}</div>
  <div class="exnote"><textarea data-f="note" placeholder="Not ekle (koltuk ayarı, his, vb.)" aria-label="Egzersiz notu">${esc(e.note||'')}</textarea></div>
- <div class="nav2"><button class="btn" data-act="go" data-i="${S.cur-1}" ${S.cur>0?'':'disabled style="opacity:.35"'}>‹ Önceki</button><button class="btn" data-act="go" data-i="${S.cur+1}" ${S.cur<a.ex.length-1?'':'disabled style="opacity:.35"'}>Sonraki ›</button></div>`;
+ <div class="nav2"><button class="btn" data-act="go" data-i="${S.cur-1}" ${S.cur>0?'':'disabled style="opacity:.35"'}>‹ Önceki</button><button class="btn" data-act="go" data-i="${S.cur+1}" ${S.cur<a.ex.length-1?'':'disabled style="opacity:.35"'}>Sonraki ›</button></div><div class="wpad2"></div>`;
 }
-const tile=(e,i)=>`<button class="tile ${i===S.cur?'on':''} ${e.sets.length&&e.sets.every(s=>s.done)?'ok':''}" data-act="go" data-i="${i}"><b>${i+1}</b><span>${esc(e.name)}</span></button>`;
+const tile=(e,i)=>{const d=e.sets.filter(s=>s.done).length,n=e.sets.length,ok=n&&d===n;return `<button class="chip ${i===S.cur?'on':''} ${ok?'ok':d?'part':''}" data-act="go" data-i="${i}" aria-label="${esc(e.name)}, ${d} / ${n} set"><b>${i+1}</b><span>${esc(e.name)}</span><em>${d}/${n}</em></button>`};
+const ADDCHIP='<button class="chip add" data-act="addex" aria-label="Egzersiz ekle">+</button>';
 function vWorkout(){const a=S.active;
- return `<header class="wtop"><button class="icon" data-act="tab" data-v="home" aria-label="Ana sayfa">‹</button><h2>${esc(a.name)}</h2><span id="tm" class="tm">${clock((Date.now()-a.start)/1000)}</span><button class="finish" data-act="finish">Bitir</button></header>
- <div class="strip" id="strip">${a.ex.map(tile).join('')}<button class="tile add" data-act="addex" aria-label="Egzersiz ekle">+</button></div>
+ return `<header class="wtop"><button class="back" data-act="tab" data-v="home" aria-label="Ana sayfa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="tt"><h2>${esc(a.name)}</h2><span id="tm" class="tm">${clock((Date.now()-a.start)/1000)}</span></div><button class="finish" data-act="finish">Bitir</button></header>
+ <div class="chips2" id="strip">${a.ex.map(tile).join('')}${ADDCHIP}</div>
  <section id="ex">${exBody()}</section><div id="rest" class="rest" hidden></div>`;
 }
-function refreshEx(){$('#ex').innerHTML=exBody();$('#strip').innerHTML=S.active.ex.map(tile).join('')+'<button class="tile add" data-act="addex" aria-label="Egzersiz ekle">+</button>';const t=$('.tile.on');if(t)t.scrollIntoView({inline:'nearest',block:'nearest'});tickRest()}
+function refreshEx(){$('#ex').innerHTML=exBody();$('#strip').innerHTML=S.active.ex.map(tile).join('')+ADDCHIP;const t=$('.chip.on');if(t)t.scrollIntoView({inline:'nearest',block:'nearest'});tickRest()}
 
 function progCard(p){const on=p.id===(cur()&&cur().id);
  return `<div class="pcard ${on?'on':''}"><div class="pc1"><div><b>${esc(p.name)}</b><span>${esc(p.author?p.author+' · ':'')}${p.workouts.length} gün</span></div>${on?'<span class="tag">Aktif</span>':`<button class="btn small" data-act="pact" data-id="${esc(p.id)}">Aktif yap</button>`}</div>
@@ -433,7 +537,7 @@ function vProgram(){
  <details class="rinfo"><summary>Otomatik süreler neye göre?</summary><p>Ağır compound hareketler (squat, bench, deadlift gibi, 5 ve altı tekrar): 3:00. Orta tekrarlı compound (6–8 tekrar): 2:30, daha yüksek tekrar: 2:00. İzolasyon hareketleri (curl, raise, extension, fly gibi): 1:30, 15 ve üstü tekrarda 1:00. Bu değerler set arası dinlenmeyle ilgili araştırmalardaki önerilere göre seçildi. Hareketler arası için net bir araştırma yok, ekipman hazırlığı için 2:00 varsayılan.</p></details>
  <div class="opt"><div><b>Kilit ekranında göster</b><span>iPhone Kestirmeler ile Saat uygulamasında zamanlayıcı başlatır (kurulum gerekir)</span></div><button class="sw ${S.cfg.shortcut?'on':''}" data-act="rcfg" data-k="shortcut" aria-label="Kestirme">${S.cfg.shortcut?'Açık':'Kapalı'}</button></div>
  </div>
- <p class="note">Sürüm 9 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
+ <p class="note">Sürüm 10 · Kg boşsa ilk antrenmanda öneri gösterilmez. Kayıt olduktan sonra öneriler hep son yaptığın setlerden gelir.</p>
  <div class="sec"><h2>Yedek</h2><p class="mute" style="font-size:14px">${S.me?'Kayıtların hesabında saklanıyor. İstersen ayrıca bir kopyasını indirebilirsin.':"Kayıtlar sadece bu telefonda duruyor. Ana ekrandaki ikonu silersen veriler de silinir, o yüzden ara sıra yedek indir ya da giriş yap."}</p>
  <button class="btn" data-act="bsave">Yedeği indir</button>
  <button class="btn" data-act="bcopy">Yedeği metin olarak kopyala</button>
@@ -455,7 +559,7 @@ const nextLetter=D=>{const used=new Set(D.workouts.map(w=>w.id));for(const c of 
 function render(){
  if(S.view==='workout'&&!S.active)S.view='home';
  app.innerHTML=S.view==='workout'?vWorkout():S.view==='history'?vHistory():S.view==='program'?vProgram():vHome();
- if(S.view==='workout'){const t=$('.tile.on');if(t)t.scrollIntoView({inline:'nearest',block:'nearest'});tickRest()}
+ if(S.view==='workout'){const t=$('.chip.on');if(t)t.scrollIntoView({inline:'nearest',block:'nearest'});tickRest()}
 }
 
 /* ---------- sheet ---------- */
@@ -544,10 +648,10 @@ function tickRest(){const r=$('#rest'),R=S.active&&S.active.rest;if(!r)return;
  if(!R||Date.now()-R.end>90000){r.hidden=true;return}
  const left=(R.end-Date.now())/1000,done=left<=0;
  r.hidden=false;r.className='rest'+(done?' done':'');
- const lab=done?(R.kind==='ex'?'Sonraki harekete geç':'Sıradaki sete başla'):(R.kind==='ex'?'Sonraki: '+R.next:'Set arası dinlenme');
- if(!r.firstChild){r.innerHTML='<div class="rbar"></div><div class="rtxt"><small></small><b></b></div><button data-act="rminus" aria-label="15 saniye azalt">−15</button><button data-act="rplus" aria-label="15 saniye ekle">+15</button><button class="rskip" data-act="rskip">Atla</button>'}
+ const lab=done?(R.kind==='ex'?'Sonraki harekete geç':'Sıradaki sete başla'):(R.kind==='ex'?'Sonraki: '+R.next:'Dinlenme');
+ if(!r.firstChild){r.innerHTML='<svg class="rr" viewBox="0 0 52 52" aria-hidden="true"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22" transform="rotate(-90 26 26)" stroke-dasharray="0 138.2"/></svg><div class="rtxt"><small></small><b></b></div><button data-act="rminus" aria-label="15 saniye azalt">−15</button><button data-act="rplus" aria-label="15 saniye ekle">+15</button><button class="rskip" data-act="rskip">Atla</button>'}
  r.querySelector('small').textContent=lab;r.querySelector('b').textContent=done?'+'+mmss(-left):mmss(left);
- r.querySelector('.rbar').style.width=done?'100%':(100-Math.max(0,left)/R.dur*100).toFixed(1)+'%'}
+ const f=done?1:Math.max(0,left)/R.dur;r.querySelector('.fg').setAttribute('stroke-dasharray',(f*138.2).toFixed(1)+' 138.2')}
 setInterval(()=>{if(!S.active)return;const el=S.view==='workout'?$('#tm'):$('.rc');if(el)el.textContent=clock((Date.now()-S.active.start)/1000);if(S.view==='workout')tickRest()},500);
 
 /* ---------- events ---------- */
